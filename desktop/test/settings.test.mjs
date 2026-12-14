@@ -41,7 +41,7 @@ import {
   serverToken,
   setupResource,
 } from '../main/settings.mjs';
-import { createDesktopAnalytics } from '../main/analytics.mjs';
+import { createDesktopAnalytics, observeMainRenderer } from '../main/analytics.mjs';
 import { createAppPreferencesStore } from '../main/app-preferences.mjs';
 import { createChatReadCursorStore } from '../main/chat-read-cursors.mjs';
 import { createComputerHelper } from '../main/computer-helper.mjs';
@@ -815,6 +815,7 @@ async function runningDesktop(
       showOpenDialog: async () => openDialog(),
     },
     Menu: {
+      buildFromTemplate: (items) => items,
       getApplicationMenu: () => ({
         getMenuItemById: (id) => (id === 'desktop-restart' ? restartMenu : updateMenu),
       }),
@@ -893,6 +894,7 @@ async function runningDesktop(
     desktopContentPolicy,
     createHash,
     createDesktopAnalytics,
+    observeMainRenderer,
     createAppPreferencesStore: () => ({
       sync: async () => {},
       get: async () => ({
@@ -1195,6 +1197,12 @@ async function runningDesktop(
       showSettings,
       replayOnboarding,
       showFeedback,
+      trayMenu: () => {
+        let menu;
+        tray = { setContextMenu: (items) => { menu = items; }, setToolTip() {} };
+        refreshTray();
+        return menu;
+      },
       writeDiagnostic,
       bounded,
       engineRoot,
@@ -7854,9 +7862,17 @@ test('feedback screenshots stay in the trusted visible app and exclude private v
 
 test('engine preload exposes no credential reveal and withholds privileged IPC event objects', async () => {
   const listeners = new Map();
+  const frames = [];
+  const messages = [];
+  const input = new Map();
   let bridge;
   runInNewContext(await readFile(new URL('../preload/engine.cjs', import.meta.url), 'utf8'), {
     process: { argv: [] },
+    window: {
+      addEventListener: (type, listener) => input.set(type, listener),
+      removeEventListener: (type) => input.delete(type),
+    },
+    requestAnimationFrame: (callback) => frames.push(callback),
     require: () => ({
       contextBridge: {
         exposeInMainWorld(_name, value) {
@@ -7865,9 +7881,21 @@ test('engine preload exposes no credential reveal and withholds privileged IPC e
       },
       ipcRenderer: {
         on: (channel, receive) => listeners.set(channel, receive),
+        send: (...values) => messages.push(values),
       },
     }),
   });
+  listeners.get('nod:check-responsiveness')();
+  input.get('keydown')({ isTrusted: false, key: 'synthetic' });
+  assert.equal(frames.length, 1);
+  input.get('keydown')({ isTrusted: true, key: 'private' });
+  assert.equal(input.size, 0);
+  assert.deepEqual(messages, []);
+  for (const frame of frames) frame();
+  assert.deepEqual(messages, [
+    ['nod:renderer-responsive', 'frame'],
+    ['nod:renderer-responsive', 'input'],
+  ]);
   for (const field of [
     'revealKey',
     'revealComposioKey',
@@ -13308,6 +13336,56 @@ test('background checks cap the retry wait and retry on wake after a failure', a
   t.mock.timers.tick(1);
   await settle();
   assert.equal(calls, before + 1);
+});
+
+test('Windows tray and stalled chat reports use one independent window even as chat recovers', async (t) => {
+  const calls = [];
+  const f = await runningDesktop(t, async () => assert.fail('Reports must not need chat.'), {
+    platform: 'win32',
+    readyRenderers: false,
+    startupFeedbackAction: async (message) => {
+      calls.push(message);
+    },
+  });
+  t.after(() => {
+    f.crash();
+    return f.quit(() => {});
+  });
+  f.showEngine();
+  const [chat] = f.windows;
+  f.showFeedback();
+  const report = f.trayMenu().find((item) => item.label === 'Report bug…');
+  report.click();
+  report.click();
+  const setup = f.windows[1];
+  await f.rendererReady(setup);
+  chat.emit('unresponsive');
+  f.showFeedback();
+  await f.rendererReady(chat);
+  assert.ok(setup.isVisible());
+  const event = { sender: setup.webContents, senderFrame: setup.webContents.mainFrame };
+  const action = f.handlers.get('nod:startup-feedback:action');
+  await action(event, 'review', { feedback: 'Synthetic hang.', includeReport: true });
+  await action(event, 'send', randomUUID());
+  assert.deepEqual(
+    calls.map(({ action }) => action),
+    ['initialize', 'snapshot', 'review', 'send'],
+  );
+  assert.equal(calls[1].input.status.phase, 'ready');
+  assert.equal(setup.sent.filter(([name]) => name === 'nod:startup-feedback:open').length, 1);
+  const close = f.handlers.get('nod:startup-feedback:close');
+  await close(event);
+  assert.ok(setup.isDestroyed());
+  f.showFeedback();
+  const recovery = f.windows[2];
+  await f.rendererReady(recovery);
+  chat.emit('responsive');
+  f.showFeedback();
+  await close({ sender: recovery.webContents, senderFrame: recovery.webContents.mainFrame });
+  assert.equal(recovery.sent.filter(([name]) => name === 'nod:startup-feedback:open').length, 1);
+  assert.ok(!chat.sent.some(([name]) => name === 'nod:feedback:open'));
+  f.showFeedback();
+  assert.equal(chat.sent.filter(([name]) => name === 'nod:feedback:open').length, 1);
 });
 
 test('startup bug reports open without the engine and refuse other renderer frames', async (t) => {

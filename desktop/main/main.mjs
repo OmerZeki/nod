@@ -46,7 +46,7 @@ import {
   serverToken,
   setupResource,
 } from './settings.mjs';
-import { createDesktopAnalytics } from './analytics.mjs';
+import { createDesktopAnalytics, observeMainRenderer } from './analytics.mjs';
 import {
   assistantNotificationPreview,
   createReadinessNotice,
@@ -255,6 +255,7 @@ let resumeWindow;
 let resumePort;
 let pendingFeedback = false;
 let startupFeedbackOpen = false;
+let feedbackOpeningObserved = false;
 let engine;
 let engineFailure;
 let welcomePassed = false;
@@ -367,6 +368,7 @@ let zoomPersistence = Promise.resolve();
 let downloadShown = false;
 let bounceWhenReady = false;
 const pendingRenderers = new Map();
+const stalledRenderers = new WeakMap();
 const launchWindowMs = 30_000;
 let appPreferences = createAppPreferencesStore(join(profileRoot, 'preferences.json'), {
   request: (path, options) => engineRequest(path, options),
@@ -1415,19 +1417,20 @@ function waitForRenderer(window, present, onFailure) {
     }).catch(() => {});
     onFailure(reason);
   };
-  let stalledAt;
   window.on('unresponsive', () => {
-    if (quitting || stalledAt !== undefined) return;
-    stalledAt = Date.now();
+    if (quitting || stalledRenderers.has(window)) return;
+    stalledRenderers.set(window, Date.now());
+    if (window === engineWindow && pendingFeedback) showStartupFeedback();
     void writeDiagnostic(`${name} window stopped responding.`, {
       event: 'renderer_unresponsive',
       phase: status.phase,
     }).catch(() => {});
   });
   window.on('responsive', () => {
+    const stalledAt = stalledRenderers.get(window);
     if (quitting || stalledAt === undefined) return;
     const durationMs = Date.now() - stalledAt;
-    stalledAt = undefined;
+    stalledRenderers.delete(window);
     void writeDiagnostic(`${name} window responded again after ${durationMs} ms.`, {
       event: 'renderer_responsive',
       durationMs,
@@ -1666,6 +1669,8 @@ function showEngine({ focus = true } = {}) {
     window,
     () => {
       if (quitting || window.isDestroyed()) return;
+      if (!remoteConnection) observeMainRenderer(window, captureDesktopEvent);
+      if (startupFeedbackOpen) return;
       const startup = setupWindow;
       if (startup && !startup.isDestroyed()) {
         window.setBounds(startup.getNormalBounds());
@@ -1717,21 +1722,31 @@ function showEngine({ focus = true } = {}) {
   const loaded = window.loadURL(destination).catch(failed);
 }
 
+function showStartupFeedback() {
+  if (quitting) return;
+  pendingFeedback = false;
+  const opening = !startupFeedbackOpen;
+  if (opening) feedbackOpeningObserved = false;
+  startupFeedbackOpen = true;
+  const loaded = showSettings('general', true);
+  const window = setupWindow;
+  void loaded.then(() => {
+    if (opening && startupFeedbackOpen && window === setupWindow && !window.isDestroyed())
+      window.webContents.send('nod:startup-feedback:open');
+  });
+}
+
 function showFeedback() {
   if (quitting) return;
   if (
+    startupFeedbackOpen ||
+    stalledRenderers.has(engineWindow) ||
     !enginePreferencesReady ||
     status.phase === 'error' ||
     status.windowError ||
     status.runtime?.phase === 'error'
-  ) {
-    startupFeedbackOpen = true;
-    void showSettings('general', true).then(() => {
-      if (startupFeedbackOpen && setupWindow && !setupWindow.isDestroyed())
-        setupWindow.webContents.send('nod:startup-feedback:open');
-    });
-    return;
-  }
+  )
+    return showStartupFeedback();
   pendingFeedback = true;
   showEngine();
 }
@@ -2974,7 +2989,10 @@ function refreshTray() {
     { type: 'separator' },
     { label: 'Open Nod', click: showEngine },
     { label: 'Settings…', click: () => showSettings() },
-    { label: 'Report bug…', click: showFeedback },
+    {
+      label: 'Report bug…',
+      click: process.platform === 'win32' ? showStartupFeedback : showFeedback,
+    },
     {
       label: updateMenuLabel(),
       enabled: Boolean(updates) && !checkingUpdates && !macInstallerBusy,
@@ -4348,7 +4366,11 @@ else {
       ipcMain.handle('nod:startup-feedback:close', (event) => {
         allowSetup(event);
         startupFeedbackOpen = false;
-        if (enginePreferencesReady && status.phase === 'ready') showEngine();
+        if (enginePreferencesReady && status.phase === 'ready') {
+          if (engineWindow && !connectionSettingsOpen && !onboardingSetupOpen)
+            setupWindow.destroy();
+          showEngine();
+        }
       });
       ipcMain.handle('nod:startup-feedback:action', (event, action, input) => {
         allowSetup(event);
@@ -4357,6 +4379,10 @@ else {
           !['context', 'review', 'send', 'status', 'repair', 'recover'].includes(action)
         )
           throw new Error('This report action is unavailable.');
+        if (action === 'context' && !remoteConnection && !feedbackOpeningObserved) {
+          feedbackOpeningObserved = true;
+          captureDesktopEvent('independent_feedback_opened', {});
+        }
         return (async () => {
           if (action === 'review') {
             await startupFeedback.request('snapshot', {

@@ -54,6 +54,21 @@ ipcRenderer.on('nod:feedback:open', () => {
   else for (const listener of feedbackListeners) listener();
 });
 
+ipcRenderer.on('nod:check-responsiveness', () => {
+  const acknowledge = (evidence) => {
+    requestAnimationFrame(() => ipcRenderer.send('nod:renderer-responsive', evidence));
+  };
+  const input = (event) => {
+    if (!event.isTrusted) return;
+    window.removeEventListener('keydown', input, true);
+    window.removeEventListener('pointerdown', input, true);
+    acknowledge('input');
+  };
+  window.addEventListener('keydown', input, true);
+  window.addEventListener('pointerdown', input, true);
+  acknowledge('frame');
+});
+
 const remote = process.argv.includes('--nod-remote');
 const localRuntime = remote
   ? undefined
