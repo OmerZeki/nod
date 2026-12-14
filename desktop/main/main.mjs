@@ -518,6 +518,10 @@ const lifecycle = createDesktopLifecycle({
         }
       : { environment: value.environment };
     runtimeFailureFacts = value.error ? startupErrorFacts(value.error) : undefined;
+    wslStartFailure =
+      value.error?.code === 'NOD_WSL_REQUIRED'
+        ? bounded(value.error.wslReason || value.error.message)
+        : undefined;
     sendComputerState();
     captureWslFailure();
     preloadPendingUpdate();
@@ -583,22 +587,31 @@ const showWslRestart = () =>
     'Restart your PC to finish installing WSL. Nod’s browser and workspace start after that.',
   );
 
-const wslHypervisorMissing = () =>
-  (status.runtime?.phase === 'error' ? status.runtime.failure : status.failure)?.wslCode ===
-  'HCS_E_HYPERV_NOT_INSTALLED';
-
-const showWslHypervisorMissing = () =>
-  showWslStep(
-    'WSL is installed, but Windows can’t start its virtual machine on this PC (HCS_E_HYPERV_NOT_INSTALLED), so installing WSL again won’t help. Turn on virtualization in your PC’s firmware (BIOS or UEFI) settings and check that the Virtual Machine Platform Windows feature is on. If Windows runs in a virtual machine, turn on nested virtualization for it. Then restart your PC.',
-  );
-
 let wslInstalledBeforeBoot = false;
+let wslStartFailure;
+
+function showWslRecovery() {
+  if (!wslStartFailure || quitting) return;
+  const code = runtimeFailureFacts?.wslCode;
+  if (code === 'HCS_E_HYPERV_NOT_INSTALLED')
+    return showWslStep(
+      `WSL is installed, but Windows can’t start its virtual machine (HCS_E_HYPERV_NOT_INSTALLED). Check that virtualization is on in your PC’s firmware (BIOS or UEFI) and that Virtual Machine Platform is on in Windows. If Windows runs in a virtual machine, check nested virtualization. Then restart your PC. ${wslStartFailure}`,
+    );
+  if (code === 'HCS_E_SERVICE_NOT_AVAILABLE')
+    return showWslStep(
+      `Windows couldn’t start the WSL virtual machine (HCS_E_SERVICE_NOT_AVAILABLE). Select Try again. If it still fails, check that Virtual Machine Platform is on and Windows can start the Hyper-V Host Compute Service (vmcompute). ${wslStartFailure}`,
+    );
+  showWslStep(
+    `WSL setup finished, but Nod still can’t start WSL after the restart. Run wsl.exe --status in a terminal and check for updates with wsl.exe --update. ${wslStartFailure}`,
+    true,
+  );
+}
 
 async function installWslOnce() {
   if (process.platform !== 'win32' || remoteConnection || quitting) return;
   if (!welcomePassed && !onboardingCompleted) return;
   if (wslInstalled) return showWslRestart();
-  if (wslInstalledBeforeBoot && wslHypervisorMissing()) return showWslHypervisorMissing();
+  if (wslInstalledBeforeBoot) return showWslRecovery();
   if (wslInstall) return;
   wslInstall = (async () => {
     const marker = await readWslInstall().catch(() => undefined);
@@ -608,7 +621,7 @@ async function installWslOnce() {
     }
     if (marker?.installedAt && !marker.readyAt) {
       wslInstalledBeforeBoot = true;
-      if (wslHypervisorMissing()) return showWslHypervisorMissing();
+      return showWslRecovery();
     }
     if (marker) return;
     await installWslWith('automatic');
@@ -680,7 +693,8 @@ function remindWslOnce() {
   if (!window) return;
   wslReminder = (async () => {
     const marker = await readWslInstall().catch(() => undefined);
-    if (!marker || marker.trigger || marker.readyAt || marker.remindedAt) return;
+    if (!marker || marker.trigger || marker.installedAt || marker.readyAt || marker.remindedAt)
+      return;
     await writeFile(
       wslInstallMarker(),
       JSON.stringify({ ...marker, remindedAt: new Date().toISOString() }),
@@ -715,6 +729,7 @@ function reportWslReady() {
     wslReadyReport
   )
     return;
+  wslInstalledBeforeBoot = false;
   wslReadyReport = (async () => {
     const marker = await readWslInstall();
     if (marker.readyAt || !wslTriggers.includes(marker.trigger)) return;

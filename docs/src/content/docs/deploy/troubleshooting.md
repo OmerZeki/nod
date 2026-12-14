@@ -185,6 +185,10 @@ A recognized WSL location conflict, access error, import error or timeout keeps 
 
 If an install finished and the PC restarted, but Windows still reports `HCS_E_HYPERV_NOT_INSTALLED`, installing WSL again won't help. Nod stops offering **Install WSL** and asks you to turn on virtualization in your PC's firmware (BIOS or UEFI) settings and to check that the Virtual Machine Platform Windows feature is on. If Windows runs in a virtual machine, turn on nested virtualization for that machine. Then restart the PC.
 
+If Windows reports `HCS_E_SERVICE_NOT_AVAILABLE` after the restart, select **Try again**. If it keeps failing, check that **Virtual Machine Platform** is on in Windows and that the **Hyper-V Host Compute Service** (`vmcompute`) can start. Ask your administrator if your organization manages those settings. You don't need to reset the private computer.
+
+If setup finished but WSL still won't start and neither code appears, run `wsl.exe --status` in a terminal to see what Windows reports. Run `wsl.exe --update` to update WSL. Nod also keeps **Install WSL** available for a manual repair.
+
 ### Moving data fails after a Mac VM kernel update
 
 Ubuntu kernels `7.0.0-42` and `7.0.0-43` can block signals inside containers. When Nod starts the old PostgreSQL inside the private computer to move your data, its user-switch process then waits forever, and Nod reports `NOD_DATABASE_MOVE_FAILED`.

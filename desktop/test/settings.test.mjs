@@ -2427,9 +2427,8 @@ test('a failed WSL install names the Windows exit code and offers Install WSL ag
   }
 });
 
-test('a WSL install that still has no hypervisor after a restart stops offering Install WSL', async (t) => {
-  for (const wslCode of ['HCS_E_HYPERV_NOT_INSTALLED', 'HCS_E_SERVICE_NOT_AVAILABLE']) {
-    const blocked = wslCode === 'HCS_E_HYPERV_NOT_INSTALLED';
+test('after a restart WSL recovery retries service and hypervisor failures without reinstalling', async (t) => {
+  for (const wslCode of ['HCS_E_HYPERV_NOT_INSTALLED', 'HCS_E_SERVICE_NOT_AVAILABLE', undefined]) {
     let installs = 0;
     let attempts = 0;
     const f = await runningDesktop(
@@ -2447,8 +2446,10 @@ test('a WSL install that still has no hypervisor after a restart stops offering 
         },
         prepareRuntime: async () => {
           attempts++;
+          if (attempts === 3) return { environment: {} };
           throw Object.assign(new Error('Synthetic WSL start failure'), {
             code: 'NOD_WSL_REQUIRED',
+            wslReason: 'Synthetic Windows reason',
             wslCode,
           });
         },
@@ -2459,15 +2460,15 @@ test('a WSL install that still has no hypervisor after a restart stops offering 
         () => {
           assert.equal(attempts, count);
           assert.equal(f.status().runtime?.phase, 'error');
-          assert.equal(f.status().runtime?.needsWsl, !blocked);
-          if (blocked) {
-            assert.match(f.status().runtime?.message ?? '', /^WSL is installed.*virtualization/);
-            assert.equal(
-              f.children[0].sent.filter((message) => message.type === 'nod-runtime').at(-1)?.error
-                ?.message,
-              f.status().runtime.message,
-            );
-          }
+          const runtime = f.status().runtime;
+          assert.equal(runtime.needsWsl, !wslCode);
+          assert.ok(runtime.message.includes('Synthetic Windows reason'));
+          if (wslCode) assert.ok(runtime.message.includes(wslCode));
+          assert.equal(
+            f.children[0].sent.filter((message) => message.type === 'nod-runtime').at(-1)?.error
+              ?.message,
+            runtime.message,
+          );
         },
         { attempts: 80, interval: 10 },
       );
@@ -2487,6 +2488,12 @@ test('a WSL install that still has no hypervisor after a restart stops offering 
       await settled(1);
       await f.prepare({ retry: true });
       await settled(2);
+      await f.prepare({ retry: true });
+      await waitFor(() => assert.equal(f.status().runtime?.phase, 'ready'), {
+        attempts: 80,
+        interval: 10,
+      });
+      assert.equal(f.status().runtime.needsWsl, false);
       assert.equal(installs, 0);
     } finally {
       await f.close();
