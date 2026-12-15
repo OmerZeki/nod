@@ -325,8 +325,9 @@ const stars = await fetch('https://api.github.com/repos/n8n-io/nod', { signal: A
       </div>
 
       <section class="lp-hard-ones-heading">
-        <div class="lp-hard-ones-frame plain">
-          <h2>See it in action</h2>
+        <div class="lp-hard-ones-frame plain with-sub">
+          <h2>Nod along</h2>
+          <p class="lp-hard-ones-sub">Leo sets up Scout and Quill, gives each its own model and approvals, and prices a run at $0.22.</p>
         </div>
       </section>
 
@@ -495,7 +496,10 @@ const stars = await fetch('https://api.github.com/repos/n8n-io/nod', { signal: A
       <section class="lp-hard-ones-heading">
         <div class="lp-hard-ones-frame final lp-dot-grid-bg">
           <h2>Give Nod its first job</h2>
-          <a class="lp-download-btn lp-final-cta-btn mono" href={installGuide} data-download><img class="lp-btn-icon" src={downloadIcon} alt="" />Start nodding</a>
+          <span class="lp-cta-nod-wrap">
+            <span class="lp-cta-nod" aria-hidden="true"><img src={nodStamp.src} width="76" height="76" alt="" loading="lazy" decoding="async" /></span>
+            <a class="lp-download-btn lp-final-cta-btn mono" href={installGuide} data-download><img class="lp-btn-icon" src={downloadIcon} alt="" />Start nodding</a>
+          </span>
         </div>
       </section>
       <aside class="lp-labs" id="labs" aria-labelledby="labs-heading">
@@ -553,6 +557,7 @@ const stars = await fetch('https://api.github.com/repos/n8n-io/nod', { signal: A
 
     <script>
       import { startCarousel } from '../scripts/carousel.js';
+      import { startCtaNod } from '../scripts/cta-nod.js';
       import { startDownload } from '../scripts/download.js';
       import { startEqualPanels } from '../scripts/equal-panels.js';
       import { startFaq } from '../scripts/faq.js';
@@ -561,6 +566,7 @@ const stars = await fetch('https://api.github.com/repos/n8n-io/nod', { signal: A
       import { startRoadmapLine } from '../scripts/roadmap-line.js';
 
       startCarousel();
+      startCtaNod();
       startDownload();
       startEqualPanels();
       startFaq();
