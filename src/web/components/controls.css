@@ -64,16 +64,16 @@
 .button-ghost:active:not(:disabled) {
   background: var(--control-active);
 }
-:root:not([data-theme='dark']) .button-primary:hover:not(:disabled) {
+:where(:root:not([data-theme='dark'])) .button-primary:hover:not(:disabled) {
   background: color-mix(in srgb, var(--primary), var(--black) 10%);
 }
-:root:not([data-theme='dark']) .button-primary:active:not(:disabled) {
+:where(:root:not([data-theme='dark'])) .button-primary:active:not(:disabled) {
   background: color-mix(in srgb, var(--primary), var(--black) 18%);
 }
-:root:not([data-theme='dark']) .button-outline:hover:not(:disabled) {
+:where(:root:not([data-theme='dark'])) .button-outline:hover:not(:disabled) {
   background: color-mix(in srgb, var(--control), var(--black) 6%);
 }
-:root:not([data-theme='dark']) .button-outline:active:not(:disabled) {
+:where(:root:not([data-theme='dark'])) .button-outline:active:not(:disabled) {
   background: color-mix(in srgb, var(--control), var(--black) 12%);
 }
 .button-destructive {
