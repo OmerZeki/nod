@@ -22,6 +22,10 @@ import briefCollage from '../assets/landing/brief-collage.png';
 import replyCollage from '../assets/landing/reply-collage.png';
 import watchCollage from '../assets/landing/watch-collage.png';
 import socialImage from '../assets/landing/og.png';
+import ApproveEachDemo from '../components/preview/demos/approve-each-demo.astro';
+import SharedMemoryDemo from '../components/preview/demos/shared-memory-demo.astro';
+import ConversationDemo from '../components/preview/demos/conversation-demo.astro';
+import SplitWorkDemo from '../components/preview/demos/split-work-demo.astro';
 import { gtmSnippet } from '../gtm.mjs';
 import { formatStars } from '../scripts/star-count.js';
 
@@ -145,28 +149,7 @@ const panelSizes = '(min-width: 1440px) 808px, (min-width: 1100px) 56vw, 92vw';
             loading="eager"
             fetchpriority="high"
           />
-          <div class="lp-hero-video">
-            <button type="button" class="lp-video-play" id="heroPlayBtn" aria-label="Play video">
-              <Image
-                src={heroVideoPoster}
-                alt=""
-                widths={[640, 960, 1280, 1920, 2560]}
-                sizes="(min-width: 1440px) 1155px, 81vw"
-                format="webp"
-                quality={80}
-                loading="eager"
-              />
-              <span class="lp-video-play-icon"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 2.5v11l9-5.5z"></path></svg></span>
-            </button>
-            <video id="heroVideo" controls playsinline preload="none" poster={heroVideoPoster.src} width="1920" height="1080" aria-label="Nod demo video" hidden>
-              <source src={demoAv1Small} media="(max-width: 719px)" type='video/mp4; codecs="av01.0.05M.10, mp4a.40.2"' />
-              <source src={demoAv1} type='video/mp4; codecs="av01.0.08M.10, mp4a.40.2"' />
-              <source src={demoHevcSmall} media="(max-width: 719px)" type='video/mp4; codecs="hvc1.1.6.L93.B0, mp4a.40.2"' />
-              <source src={demoHevc} type='video/mp4; codecs="hvc1.1.6.L120.B0, mp4a.40.2"' />
-              <source src={demoH264Small} media="(max-width: 719px)" type="video/mp4" />
-              <source src={demoH264} type="video/mp4" />
-            </video>
-          </div>
+          <div class="lp-preview"><ConversationDemo /></div>
         </div>
       </section>
 
@@ -230,47 +213,10 @@ const panelSizes = '(min-width: 1440px) 808px, (min-width: 1100px) 56vw, 92vw';
               </p>
             </div>
           </div>
-          <div class="lp-panel-photo">
+          <div class="lp-panel-photo lp-panel-photo-corner lp-panel-photo-snug">
             <Picture src={briefCollage} {...photo} widths={[640, 960, 1280, 1616]} sizes={panelSizes} loading="lazy" />
             <div class="overlay"></div>
-            <div class="lp-panel">
-              <div class="nod-screen nod-team-screen">
-                <ul class="nod-roster">
-                  <li class="nod-roster-row" data-at="0">
-                    <span class="nod-avatar nod-avatar-main" aria-hidden="true"
-                      ><svg viewBox="0 0 32 32" fill="none"
-                        ><circle cx="16" cy="16" r="10" stroke="currentColor" stroke-width="4"></circle><circle
-                          cx="25"
-                          cy="6"
-                          r="4"
-                          fill="var(--nod-pink)"></circle></svg
-                      ></span
-                    >
-                    <span class="nod-roster-text"><b>Nod</b><small>Your main assistant</small></span>
-                  </li>
-                  <li class="nod-roster-row" data-at="400">
-                    <span class="nod-avatar" aria-hidden="true">🔎</span>
-                    <span class="nod-roster-text"><b>Scout</b><small>Finds new leads and drafts the first email</small></span>
-                    <span class="nod-roster-status is-live" data-at="900" data-until="2600">Researching…</span>
-                    <span class="nod-roster-status is-new" data-at="2600">12 drafts</span>
-                  </li>
-                  <li class="nod-roster-row" data-at="800">
-                    <span class="nod-avatar" aria-hidden="true">✍️</span>
-                    <span class="nod-roster-text"><b>Quill</b><small>LinkedIn drafts every Sunday</small></span>
-                    <span class="nod-roster-status">Sun 08:00</span>
-                  </li>
-                  <li class="nod-roster-row" data-at="1200">
-                    <span class="nod-avatar" aria-hidden="true">🧾</span>
-                    <span class="nod-roster-text"><b>Penny</b><small>Bills, receipts and invoices</small></span>
-                    <span class="nod-roster-status">Mon 09:00</span>
-                  </li>
-                  <li class="nod-roster-row nod-roster-add" data-at="1600">
-                    <span class="nod-avatar" aria-hidden="true">+</span>
-                    <span class="nod-roster-text"><b>New nod</b></span>
-                  </li>
-                </ul>
-              </div>
-            </div>
+            <div class="lp-preview"><SplitWorkDemo /></div>
           </div>
         </div>
 
@@ -286,41 +232,10 @@ const panelSizes = '(min-width: 1440px) 808px, (min-width: 1100px) 56vw, 92vw';
               </p>
             </div>
           </div>
-          <div class="lp-panel-photo">
+          <div class="lp-panel-photo lp-panel-photo-fit lp-panel-photo-snug">
             <Picture src={replyCollage} {...photo} widths={[640, 1024]} sizes={panelSizes} loading="lazy" />
             <div class="overlay"></div>
-            <div class="lp-panel">
-              <div class="nod-screen nod-memory-screen">
-                <div class="nod-chat-head" data-at="0">
-                  <span class="nod-avatar" aria-hidden="true">✍️</span><b>Quill</b>
-                </div>
-                <div class="nod-chat">
-                  <div class="nod-msg is-you" data-at="300">
-                    <div class="nod-bubble">
-                      <div class="nod-text"><p>Who should I thank in the post about our new invoicing?</p></div>
-                    </div>
-                  </div>
-                  <div class="nod-msg nod-msg-slot">
-                    <div class="nod-working" data-at="900" data-until="1700" aria-hidden="true">
-                      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"
-                        ><circle cx="16" cy="16" r="10" stroke="currentColor" stroke-width="4"></circle><g class="nod-orbit"
-                          ><circle cx="25" cy="6" r="4" fill="var(--nod-pink)"></circle></g
-                        ></svg
-                      >
-                      <span class="nod-working-steps"><span>Checking memory…</span></span>
-                    </div>
-                    <div class="nod-bubble" data-at="1700">
-                      <div class="nod-text">
-                        <p>Anna. She took over invoices this month, so I've added a line thanking her.</p>
-                      </div>
-                      <span class="nod-memory-chip" data-at="2300"
-                        ><span class="nod-avatar" aria-hidden="true">🧾</span>From Penny's chat · Tue</span
-                      >
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <div class="lp-preview"><SharedMemoryDemo /></div>
           </div>
         </div>
 
@@ -336,50 +251,10 @@ const panelSizes = '(min-width: 1440px) 808px, (min-width: 1100px) 56vw, 92vw';
               </p>
             </div>
           </div>
-          <div class="lp-panel-photo">
+          <div class="lp-panel-photo lp-panel-photo-fit lp-panel-photo-snug">
             <Picture src={watchCollage} {...photo} widths={[640, 960, 1280, 1616]} sizes={panelSizes} loading="lazy" />
             <div class="overlay"></div>
-            <div class="lp-panel">
-              <div class="nod-screen nod-status-screen">
-                <div class="nod-chat-head" data-at="0">
-                  <span class="nod-avatar nod-avatar-main" aria-hidden="true"
-                    ><svg viewBox="0 0 32 32" fill="none"
-                      ><circle cx="16" cy="16" r="10" stroke="currentColor" stroke-width="4"></circle><circle
-                        cx="25"
-                        cy="6"
-                        r="4"
-                        fill="var(--nod-pink)"></circle></svg
-                    ></span
-                  ><b>Nod</b>
-                </div>
-                <div class="nod-chat">
-                  <div class="nod-msg is-you" data-at="300">
-                    <div class="nod-bubble"><div class="nod-text"><p>How's Scout getting on?</p></div></div>
-                  </div>
-                  <div class="nod-msg nod-msg-slot">
-                    <div class="nod-working" data-at="900" data-until="1700" aria-hidden="true">
-                      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"
-                        ><circle cx="16" cy="16" r="10" stroke="currentColor" stroke-width="4"></circle><g class="nod-orbit"
-                          ><circle cx="25" cy="6" r="4" fill="var(--nod-pink)"></circle></g
-                        ></svg
-                      >
-                      <span class="nod-working-steps"><span>Checking on Scout…</span></span>
-                    </div>
-                    <div class="nod-bubble" data-at="1700">
-                      <div class="nod-text">
-                        <p>
-                          Scout found <strong>40 founders</strong> who raised this month and drafted <strong>12 emails</strong>. They're
-                          waiting for your OK in Scout's chat.
-                        </p>
-                      </div>
-                      <span class="nod-btn nod-btn-filled nod-open-chat" data-at="2300"
-                        ><span class="nod-avatar" aria-hidden="true">🔎</span>Open Scout</span
-                      >
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <div class="lp-preview"><ApproveEachDemo /></div>
           </div>
         </div>
       </div>
@@ -462,6 +337,38 @@ const panelSizes = '(min-width: 1440px) 808px, (min-width: 1100px) 56vw, 92vw';
               <p class="lp-usecase-desc">Signs in from your vault each month and updates your portfolio tracker</p>
             </div>
           </div>
+        </div>
+      </div>
+
+      <section class="lp-hard-ones-heading">
+        <div class="lp-hard-ones-frame plain">
+          <h2>See it in action</h2>
+        </div>
+      </section>
+
+      <div class="lp-demo-photo lp-demo-video">
+        <Picture src={watchCollage} {...photo} widths={[640, 960, 1280, 1616]} sizes="(min-width: 1440px) 1312px, 92vw" loading="lazy" />
+        <div class="lp-hero-video">
+          <button type="button" class="lp-video-play" id="heroPlayBtn" aria-label="Play video">
+            <Image
+              src={heroVideoPoster}
+              alt=""
+              widths={[640, 960, 1280, 1920, 2560]}
+              sizes="(min-width: 1440px) 1155px, 81vw"
+              format="webp"
+              quality={80}
+              loading="lazy"
+            />
+            <span class="lp-video-play-icon"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 2.5v11l9-5.5z"></path></svg></span>
+          </button>
+          <video id="heroVideo" controls playsinline preload="none" poster={heroVideoPoster.src} width="1920" height="1080" aria-label="Nod demo video" hidden>
+            <source src={demoAv1Small} media="(max-width: 719px)" type='video/mp4; codecs="av01.0.05M.10, mp4a.40.2"' />
+            <source src={demoAv1} type='video/mp4; codecs="av01.0.08M.10, mp4a.40.2"' />
+            <source src={demoHevcSmall} media="(max-width: 719px)" type='video/mp4; codecs="hvc1.1.6.L93.B0, mp4a.40.2"' />
+            <source src={demoHevc} type='video/mp4; codecs="hvc1.1.6.L120.B0, mp4a.40.2"' />
+            <source src={demoH264Small} media="(max-width: 719px)" type="video/mp4" />
+            <source src={demoH264} type="video/mp4" />
+          </video>
         </div>
       </div>
 

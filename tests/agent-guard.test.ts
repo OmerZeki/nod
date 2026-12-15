@@ -52,7 +52,7 @@ import { createMemoryRecall } from '../src/server/memory-recall.ts';
 import { createMemoryService } from '../src/server/memory.ts';
 import type { Presentation } from '../src/shared/presentation.ts';
 import { appToolArgs, type AppTool } from '../src/server/app-reads.ts';
-import { withoutSchemaPatterns } from '../src/shared/json-schema.ts';
+import { providerToolSchema, withoutSchemaPatterns } from '../src/shared/json-schema.ts';
 import { sourceReadSchema } from '../src/shared/proactivity.ts';
 import { memoryObjectStore } from './fixtures/object-store.ts';
 import { createCommandRedactor, createErrorRedactor } from '../src/server/redaction.ts';
@@ -1911,7 +1911,10 @@ test('documentation search ranks sections, bounds reads and cannot read files ou
   await writeFile(join(directory, 'private.md'), 'OutsideSecretMarker');
   await symlink(join(directory, 'private.md'), join(root, 'private.md'));
   await symlink(directory, join(root, 'outside'));
-  await writeFile(join(root, 'index.md'), '---\ntitle: What is Nod\n---\nFixture documentation.');
+  await writeFile(
+    join(root, 'index.md'),
+    '---\ntitle: What is Nod\n---\nFixture documentation.\n\n## What Nod can do\n\nFixture capabilities.',
+  );
   await writeFile(join(root, 'noisy.md'), '---\ntitle: Nod apps\n---\nNod. New status.');
   for (let index = 0; index < 9; index++)
     await writeFile(
@@ -1925,6 +1928,7 @@ test('documentation search ranks sections, bounds reads and cannot read files ou
   );
   const docs = createDocumentation(root);
   assert.equal((await docs.search('What is Nod?'))[0].id, 'index');
+  assert.equal((await docs.search('What can you do?'))[0].id, 'index#what-nod-can-do');
   const results = await docs.search('zero data retention');
   assert.equal(results[0].id, 'trust/privacy#zero-data-retention');
   assert.equal(results[0].url, 'https://nod.n8n.io/docs/trust/privacy/#zero-data-retention');
@@ -3833,6 +3837,56 @@ test('external regex removal keeps valid compound arguments and shared definitio
   });
   assert.equal(Compile(nested as never).Check({ value: { value: 'not-a-match' } }), true);
   assert.deepEqual(withoutSchemaPatterns(nested), nested);
+  const providerInput = {
+    properties: {
+      type: { const: 'items', type: 'string' },
+      const: { const: 'literal-property' },
+      action: {
+        enum: ['list', 'read'],
+        anyOf: [
+          { const: 'list', type: 'string' },
+          { const: 'read', type: 'string' },
+        ],
+      },
+      variant: {
+        oneOf: [
+          {
+            type: 'object',
+            properties: { version: { type: 'number', const: 1 }, payload: { type: 'string' } },
+            required: ['version', 'payload'],
+          },
+          {
+            type: 'object',
+            properties: { version: { type: 'number', const: 2 }, count: { type: 'number' } },
+            required: ['version', 'count'],
+          },
+        ],
+      },
+      tags: { items: { const: 'pinned' } },
+    },
+    required: ['type', 'action'],
+  };
+  const providerNormalized = providerToolSchema(providerInput);
+  assert.deepEqual(providerToolSchema(providerNormalized), providerNormalized);
+  for (const candidate of [
+    {
+      type: 'items',
+      const: 'literal-property',
+      action: 'list',
+      variant: { version: 1, payload: 'ok' },
+      tags: ['pinned'],
+    },
+    { type: 'items', action: 'other' },
+    { type: 'other', action: 'list' },
+    { type: 'items', action: 'read', variant: { version: 3, payload: 'bad' } },
+    { type: 'items', action: 'read', tags: ['unpinned'] },
+  ]) {
+    assert.equal(
+      Compile(providerNormalized as never).Check(candidate),
+      Compile(providerInput as never).Check(candidate),
+    );
+  }
+  assert.deepEqual(providerToolSchema({ const: undefined }), {});
 });
 
 test(
@@ -4372,6 +4426,11 @@ describe('memory evidence resend', () => {
     );
     assert.equal(second.alreadyInConversation, 2);
     assert.equal(second.searches.length, 1);
+    const corrected = { ...message('a'), text: 'Updated text.' };
+    const update = { ...brief([]), messages: [corrected, message('b')] };
+    assert.deepEqual(unsentMemory('s1', update, 'reuse').messages, [corrected]);
+    assert.deepEqual(unsentMemory('s1', update, 'reuse').messages, []);
+    assert.deepEqual(unsentMemory('s1', brief(['a', 'b']), 'reuse').messages, [message('a')]);
   });
 
   test('a fresh session resends everything and sessions do not share state', () => {
@@ -4452,6 +4511,7 @@ describe('memory evidence resend', () => {
       unsentMemory(session, withFacts(dentist), 'record');
       const next = unsentMemory(session, withFacts({ ...dentist, ...change }), 'reuse');
       assert.equal(next.facts.length, 1);
+      assert.deepEqual(unsentMemory(session, withFacts(dentist), 'reuse').facts, [dentist]);
     });
 
   test('facts rendered in shortened form are not sent again next turn', () => {
@@ -4612,6 +4672,22 @@ describe('memory evidence resend through the runtime', () => {
     assert.equal(memory(second)?.alreadyInConversation, 2);
   });
 
+  test('a new excerpt matters when the full source is missing or has changed', async (t) => {
+    const { turn } = await harness(t);
+    const history = [{ id: 'a', role: 'user', text: 'First item. Second item.' }];
+    const selection = (text: string) => ({
+      ids: [],
+      messages: ['a', 'b'].map((id) => ({ ...message(id), text, shortened: true })),
+    });
+    const first = await turn({ ...selection('First item.'), resumed: false }, { history });
+    assert.deepEqual(ids(first), ['a', 'b']);
+    const next = await turn(selection('Second item.'), { history });
+    assert.deepEqual(ids(next), ['b']);
+    history[0]!.text = 'First item. Revised item.';
+    const changed = await turn(selection('Revised item.'), { history });
+    assert.deepEqual(ids(changed), ['a', 'b']);
+  });
+
   test('a compact turn resets the record, so the next normal turn sends everything', async (t) => {
     const { turn } = await harness(t);
     await turn({ ids: ['a', 'b'], resumed: false });
@@ -4709,6 +4785,13 @@ describe('memory evidence resend through the runtime', () => {
     assert.equal(memory(retry)?.alreadyInConversation, 2);
   });
 
+  test('a fresh session starts with an empty record even when its first turn fails', async (t) => {
+    const { turn } = await harness(t);
+    await turn({ ids: ['a'], resumed: false });
+    await assert.rejects(turn({ ids: [], resumed: false, fail: true }));
+    assert.deepEqual(ids(await turn({ ids: ['a'] })), ['a']);
+  });
+
   test('a turn that compacts and then fails forgets earlier evidence too', async (t) => {
     const { turn } = await harness(t);
     await turn({ ids: ['a', 'b'], resumed: false });
@@ -4747,4 +4830,38 @@ describe('memory evidence resend through the runtime', () => {
     assert.equal(memory(second)?.alreadyInConversation, 1);
     assert.deepEqual(ids(await turn({ ids: [], messages: everything })), [last.id]);
   });
+});
+
+test('ownerContext reports computer use independently of localFiles availability', async () => {
+  const { ownerContext } = await import('../src/runtime/prompt.ts');
+  const base = {
+    threadId: 't',
+    sessionId: 's',
+    turnId: 'u',
+    prompt: '',
+    history: [],
+    workspacePath: '/tmp',
+    signal: new AbortController().signal,
+    attachments: [],
+    emit: async () => {},
+    reply: async () => {},
+    delta: () => {},
+    publish: async () => ({ id: '', name: '', mimeType: 'text/plain', size: 0, url: '' }),
+    requestCredential: async () => ({ handoff: true as const }),
+    integration: async () => ({}),
+    manage: async () => ({}),
+  };
+  const computerOnly = ownerContext({ ...base, computerUse: true });
+  assert.match(computerOnly, /use apps on it with the computer tool/);
+  assert.doesNotMatch(computerOnly, /cannot reach the owner's computer/);
+  const computerOffOnly = ownerContext({ ...base, computerUseOff: true });
+  assert.match(computerOffOnly, /Settings → Computer use/);
+  assert.doesNotMatch(computerOffOnly, /cannot reach the owner's computer/);
+  const neither = ownerContext(base);
+  assert.match(neither, /cannot reach the owner's computer/);
+  const both = ownerContext({ ...base, localFiles: true, computerUse: true });
+  assert.match(
+    both,
+    /work with files on the owner's computer.*use apps on it with the computer tool/,
+  );
 });

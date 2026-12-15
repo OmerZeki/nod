@@ -49,6 +49,7 @@ import {
   firstInstruction,
   languageInstruction,
   observerInstruction,
+  observerGuide,
   scheduledInstruction,
   ownerContext,
   steeredInstruction,
@@ -87,6 +88,15 @@ function toolProgress() {
       return invalidToolCall.test(error)
         ? new InvalidToolCallsError(message)
         : new ToolFailureError(message);
+    },
+    record(result: AgentToolOutcome) {
+      if (result.error === undefined) failures.delete(result.name);
+      else if (invalidToolCall.test(result.error) || repeatedToolFailure.test(result.error)) {
+        failures.set(result.name, {
+          count: (failures.get(result.name)?.count ?? 0) + 1,
+          error: result.error,
+        });
+      }
     },
     stopped(results: AgentToolOutcome[] = []) {
       for (const result of results) {
@@ -190,6 +200,7 @@ const handedOffTools = new Set([
   'react_to_message',
   'skills',
   'task',
+  'tool_search',
 ]);
 const dollars = (value: number) => `$${Number.isInteger(value) ? value : value.toFixed(2)}`;
 const delimitedTools = new Set([
@@ -209,7 +220,12 @@ const delimitedTools = new Set([
   'codemode',
   'flights',
 ]);
-export function webTarget(name: string, params: unknown, redact: (text: string) => string) {
+export function webTarget(
+  name: string,
+  params: unknown,
+  redact: (text: string) => string,
+  guide: (name: string) => boolean = () => false,
+) {
   const input = (params ?? {}) as Record<string, unknown>;
   const first = (one: unknown, many: unknown) =>
     [one, ...(Array.isArray(many) ? many : [])].find(
@@ -225,6 +241,14 @@ export function webTarget(name: string, params: unknown, redact: (text: string) 
       .trim();
     return text ? { detail: shorten(text, 40) } : {};
   }
+  if (name === 'skills')
+    return typeof input.name === 'string' &&
+      input.name.trim() &&
+      (input.action === 'save' ||
+        input.action === 'patch' ||
+        (input.action === 'read' && !guide(input.name.trim())))
+      ? { detail: shorten(redact(input.name.trim()).replaceAll('-', ' '), 64) }
+      : {};
   if (name !== 'fetch_content') return {};
   const url = first(input.url, input.urls);
   if (!url || !URL.canParse(url)) return {};
@@ -596,7 +620,7 @@ export function createAgentRuntime(dependencies: {
       const name = `${randomUUID()}-error.txt`;
       try {
         await dependencies.workspace.writeArtifact(threadId, name, Buffer.from(text), signal);
-        return `${text.slice(0, 2000)}\nThe full error is saved in the workspace file ${context.taskContext ? `/workspace/${threadId}/${name}` : name}. Read it there.`;
+        return `${text.slice(0, 2000)}\nThe full error is saved in the workspace file ${context.taskContext || context.bot ? `/workspace/${threadId}/${name}` : name}. Read it there.`;
       } catch {
         return text.slice(0, inlineChars);
       }
@@ -659,7 +683,7 @@ export function createAgentRuntime(dependencies: {
       name: string,
       params: unknown,
       execute: () => Promise<unknown>,
-      { nested = false, execution: source = execution } = {},
+      { nested = false, execution: source = execution, tracker = progress } = {},
     ): Promise<AgentToolResult> => {
       const label = name.replaceAll('_', ' ');
       const pending = (async () => {
@@ -701,7 +725,7 @@ export function createAgentRuntime(dependencies: {
         }
         if (
           coordinator &&
-          !nested &&
+          name !== 'codemode' &&
           taskStartRevision === revision &&
           !owed.length &&
           !handedOffTools.has(name)
@@ -711,6 +735,7 @@ export function createAgentRuntime(dependencies: {
           );
         if (
           context.spendingLimitReached &&
+          name !== 'codemode' &&
           !reportingTools.has(name) &&
           !(name === 'nod' && limitActions.has(String((params as { action?: unknown })?.action)))
         )
@@ -719,6 +744,7 @@ export function createAgentRuntime(dependencies: {
           );
         if (
           overBudget() &&
+          name !== 'codemode' &&
           !reportingTools.has(name) &&
           !(
             name === 'task' &&
@@ -732,10 +758,11 @@ export function createAgentRuntime(dependencies: {
         }
         const id = randomUUID();
         const started = performance.now();
+        const action = (params as { action?: unknown } | null)?.action;
         const eventLabel =
-          (name === 'browser' || name === 'computer') &&
-          typeof (params as { action?: unknown })?.action === 'string'
-            ? `${label} ${(params as { action: string }).action}`
+          ((name === 'browser' || name === 'computer') && typeof action === 'string') ||
+          (name === 'skills' && (action === 'save' || action === 'patch'))
+            ? `${label} ${String(action)}`
             : label;
         const redactCommand = name === 'bash' ? dependencies.redactCommand : undefined;
         const commandLine = (params as { command?: unknown } | null)?.command;
@@ -744,7 +771,15 @@ export function createAgentRuntime(dependencies: {
             ? redactCommand(commandLine).slice(0, 4000)
             : undefined;
         const event = (record?: WorkspaceCommandRecord) => {
-          const web = webTarget(name, params, dependencies.redactError ?? String);
+          const web = webTarget(
+            name,
+            params,
+            dependencies.redactError ?? String,
+            (skill) =>
+              skill.startsWith('mcp__') ||
+              Boolean(skills?.core?.includes(skill)) ||
+              Boolean(skills?.catalog.some((item) => item.name === skill)),
+          );
           const site =
             browserTools.has(name) && sites.has(source.browserId)
               ? sites.get(source.browserId)
@@ -787,7 +822,11 @@ export function createAgentRuntime(dependencies: {
           assertActive();
           await untilAborted(pendingReplies, signal);
           assertActive();
-          await context.emit('tool_start', label, event({ command }));
+          await context.emit(
+            'tool_start',
+            name === 'skills' ? eventLabel : label,
+            event({ command }),
+          );
           assertActive();
           const reply =
             name === 'send_message'
@@ -843,23 +882,32 @@ export function createAgentRuntime(dependencies: {
             ? output
             : textResult(output);
           result = toolResult;
-          if (!stopped)
+          const notSaved =
+            name === 'skills' &&
+            (action === 'save' || action === 'patch') &&
+            typeof output === 'object' &&
+            output !== null &&
+            (output as { status?: unknown }).status === 'not_saved';
+          if (!stopped) {
+            const completed = event(
+              redactCommand && {
+                ...(result.exitCode === undefined ? {} : { exitCode: result.exitCode }),
+                output: commandOutput(
+                  redactCommand,
+                  fullOutput ??
+                    result.content
+                      .flatMap((part) => (part.type === 'text' ? [part.text] : []))
+                      .join('\n'),
+                ),
+              },
+            );
+            const { detail: _detail, ...silentCompleted } = completed;
             await context.emit(
               'tool_complete',
-              eventLabel,
-              event(
-                redactCommand && {
-                  ...(result.exitCode === undefined ? {} : { exitCode: result.exitCode }),
-                  output: commandOutput(
-                    redactCommand,
-                    fullOutput ??
-                      result.content
-                        .flatMap((part) => (part.type === 'text' ? [part.text] : []))
-                        .join('\n'),
-                  ),
-                },
-              ),
+              notSaved ? label : eventLabel,
+              notSaved ? silentCompleted : completed,
             );
+          }
           const notice =
             output === confirmationNotice ||
             (name === 'browser_run' &&
@@ -877,7 +925,6 @@ export function createAgentRuntime(dependencies: {
               result,
               name === 'apps' ||
                 name === 'computer' ||
-                name === 'read_source' ||
                 name === 'proactive_issue' ||
                 name === 'codemode' ||
                 name.startsWith('mcp__')
@@ -892,6 +939,7 @@ export function createAgentRuntime(dependencies: {
             if (times)
               result = { ...result, content: [{ type: 'text', text: times }, ...result.content] };
           }
+          if (nested) tracker.record({ name });
           end({ status: 'succeeded', output: fullOutput === undefined ? output : toolResult });
         } catch (error) {
           if (!stopped)
@@ -917,6 +965,7 @@ export function createAgentRuntime(dependencies: {
                   browserFailure ?? (error instanceof Error ? error.message : String(error)),
                 ),
               );
+          if (nested && !signal.aborted) tracker.record({ name, error: failure });
           end({
             status: signal.aborted ? 'cancelled' : 'failed',
             error: failure,
@@ -971,7 +1020,7 @@ export function createAgentRuntime(dependencies: {
         signal,
       );
       const sourceReads = Array.isArray(screening)
-        ? delimit('read_source', textResult(screening), context.timeZone)
+        ? delimit('read_source', textResult(screening))
             .content.map((part) => (part.type === 'text' ? part.text : ''))
             .join('\n')
         : undefined;
@@ -1040,7 +1089,7 @@ export function createAgentRuntime(dependencies: {
         return { gate, settle: () => decide(gate.asked) };
       };
       const sandboxTool =
-        (source: ExecutionScope, cwd: string): AgentSessionOptions['runTool'] =>
+        (source: ExecutionScope, cwd: string, tracker = progress): AgentSessionOptions['runTool'] =>
         (name, params, run, options) => {
           const admitted = name === 'bash' ? admission() : undefined;
           const pending = guard(
@@ -1059,25 +1108,28 @@ export function createAgentRuntime(dependencies: {
                 throw new Error('The workspace command or timeout is invalid.');
               return untilAborted(run(signal), signal);
             },
-            { ...options, execution: source },
+            { ...options, execution: source, tracker },
           );
           return admitted ? pending.finally(admitted.settle) : pending;
         };
-      const bind = (turn: Turn, take: () => Promise<unknown>): AgentTool[] =>
+      const bind = (turn: Turn, take: () => Promise<unknown>, tracker = progress): AgentTool[] =>
         [
           ...nodTools(turn, skills, dependencies.documentation, dependencies.flights),
           ...(context.proactivity ? [] : connectedTools(turn)),
         ]
           .filter(
             (tool) =>
-              !context.proactivity ||
-              ['read_source', 'proactive_issue', 'memory', 'task', 'ask_user'].includes(tool.name),
+              (tool.name !== 'bot' || !context.background || Boolean(context.taskContext)) &&
+              (!context.proactivity ||
+                ['read_source', 'proactive_issue', 'memory', 'task', 'ask_user'].includes(
+                  tool.name,
+                )),
           )
           .map((tool): AgentTool => {
             const { name, execute } = tool;
             const description =
               context.proactivity && name === 'memory'
-                ? 'Read owner context. memory_read {path}, memory_find {query,area?}, history_search {query?,from?,to?,before?,around?}, and notification_preferences_get {} are the only available actions. Memory is context, not source evidence or permission.'
+                ? 'Read owner context. memory_read {path}, memory_find {query,area?}, history_search {query?,from?,to?,before?,around?} with local dates or ISO timestamps with offsets, and notification_preferences_get {} are the only available actions. Memory is context, not source evidence or permission.'
                 : tool.description;
             const parameters =
               context.proactivity && name === 'memory'
@@ -1095,11 +1147,8 @@ export function createAgentRuntime(dependencies: {
                     },
                     { additionalProperties: false },
                   )
-                : name === 'send_message' && !context.background
-                  ? Type.Omit(tool.parameters, ['scheduleCompleted'])
-                  : tool.parameters;
-            const deferredByRole = coordinator && (name === 'computer' || name === 'files');
-            const eager = Boolean(tool.eager && !deferredByRole);
+                : tool.parameters;
+            const eager = Boolean(tool.eager);
             const deferred = (tool as Partial<Pick<AgentTool, 'deferred'>>).deferred;
             return {
               name,
@@ -1179,7 +1228,7 @@ export function createAgentRuntime(dependencies: {
                       }
                       return execute(params);
                     },
-                    { execution: turn.execution, nested: Boolean(options?.nested) },
+                    { execution: turn.execution, nested: Boolean(options?.nested), tracker },
                   );
                 return admitted
                   ? admissions.run(admitted.gate, run).finally(admitted.settle)
@@ -1187,19 +1236,19 @@ export function createAgentRuntime(dependencies: {
               },
             };
           });
-      const system =
-        context.proactivity?.instructions ??
-        systemPrompt(workspace, dependencies.skills, context.taskContext, context.background);
+      const instructions = (compact: boolean) =>
+        context.proactivity
+          ? { systemPrompt: context.proactivity.instructions + '\n' + observerGuide }
+          : systemPrompt(
+              workspace,
+              dependencies.skills,
+              context.taskContext,
+              context.background,
+              compact,
+            );
+      const system = instructions(false);
       const compactInstructions = {
-        systemPrompt:
-          context.proactivity?.instructions ??
-          systemPrompt(
-            workspace,
-            dependencies.skills,
-            context.taskContext,
-            context.background,
-            true,
-          ),
+        ...instructions(true),
         ownerContext: compactOwnerContext(context),
       };
       const ownerGate = () =>
@@ -1339,7 +1388,7 @@ export function createAgentRuntime(dependencies: {
             : '') ||
           partialAnswer.trim() ||
           draftText.trim();
-        const childTool = sandboxTool(source, childPath);
+        const childTool = sandboxTool(source, childPath, childProgress);
         const childTimeoutMs = 45_000;
         let childTimedOut = false;
         const childTimer = setTimeout(() => {
@@ -1360,12 +1409,16 @@ export function createAgentRuntime(dependencies: {
             ...(context.modelChosen ? {} : { lighterEffort: true }),
             automatic: Boolean(context.automatic),
             ephemeral: true,
-            systemPrompt: system,
+            ...system,
             ownerContext: ownerContext(context),
             compactInstructions,
-            tools: bind({ ...shared, execution: source }, async () => {
-              browsed = true;
-            })
+            tools: bind(
+              { ...shared, execution: source },
+              async () => {
+                browsed = true;
+              },
+              childProgress,
+            )
               .filter((tool) => !parentTools.has(tool.name))
               .map((tool) => ({
                 ...tool,
@@ -1568,7 +1621,7 @@ export function createAgentRuntime(dependencies: {
       const opening = agent.open({
         ...execution,
         ...(context.model ? { model: context.model } : {}),
-        ...(!context.modelChosen && (context.taskContext || coordinator)
+        ...(!context.modelChosen && (context.taskContext || coordinator || context.proactivity)
           ? { lighterEffort: true }
           : {}),
         automatic: Boolean(context.automatic),
@@ -1579,7 +1632,7 @@ export function createAgentRuntime(dependencies: {
         ...(sessionId === threadId && !context.proactivity && dependencies.keepWarm
           ? { keepWarm: () => dependencies.keepWarm!(threadId) }
           : {}),
-        systemPrompt: system,
+        ...system,
         ownerContext: ownerContext(context),
         compactInstructions,
         tools,
@@ -1761,10 +1814,16 @@ export function createAgentRuntime(dependencies: {
           : resumed
             ? 'reuse'
             : 'record';
-      if (compact) forgetSentMemory(sessionId, sentMemory);
+      if (compact || !resumed) forgetSentMemory(sessionId, sentMemory);
       const preparedMemory =
         !compact && context.memoryBrief
-          ? prepareSentMemory(sessionId, context.memoryBrief, memoryMode, sentMemory)
+          ? prepareSentMemory(
+              sessionId,
+              context.memoryBrief,
+              memoryMode,
+              sentMemory,
+              context.history,
+            )
           : undefined;
       const requestContext = compact
         ? {
@@ -1801,7 +1860,7 @@ export function createAgentRuntime(dependencies: {
       const fallback =
         observer?.text ??
         scheduled?.text ??
-        instruct(firstInstruction(requestContext, resumed && !compact, omitted, analysis));
+        instruct(firstInstruction(requestContext, resumed && !compact, omitted, analysis, compact));
       const audio = nativeAudio(context.attachments, fallback);
       const nativeContext = audio
         ? {
@@ -1841,7 +1900,9 @@ export function createAgentRuntime(dependencies: {
       };
       await session!.prompt(
         audio
-          ? instruct(firstInstruction(nativeContext, resumed && !compact, omitted, analysis))
+          ? instruct(
+              firstInstruction(nativeContext, resumed && !compact, omitted, analysis, compact),
+            )
           : fallback,
         images,
         audio,
@@ -1976,6 +2037,7 @@ export function createAgentRuntime(dependencies: {
             .catch(() => {});
         if (
           sessionId !== threadId &&
+          sessionId !== context.bot?.id &&
           !context.taskContext &&
           !waitingForUser &&
           (browsed || context.resumed)

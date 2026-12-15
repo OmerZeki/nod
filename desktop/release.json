@@ -1,10 +1,7 @@
 {
-  "version": "0.10.9",
-  "previousTag": "nod-v0.10.8",
-  "source": "116133938f00d54f1c31665d6cf0918078749297",
-  "highlights": "## 🗂️ Everything Nod makes, in one place\n\nThe new **Artifacts** screen keeps every page, document, slide deck, spreadsheet and image Nod shares with you. Search, sort and filter by type. When Nod shares an updated file, it saves a new version. Download pages as PDF and spreadsheets as CSV or Excel.\n\nNod also makes better-designed pages, such as specs, runbooks, weekly updates and meeting notes, with light and dark themes.\n\n## Also in this release\n\n- **Memory:** Nod remembers facts and preferences you mention without being asked, and saves what it learns from multi-step work.\n- **Scheduled page:** Your schedules show first. Finished tasks stay collapsed below them.\n- **Sign-in:** \"Continue with Google\" and other sign-in popups now work in the browser handoff.\n- **Language:** A running task replies in the language of your latest message.\n- **Notification rules:** Nod tells you about new changes your rule asks for, instead of saving them silently.",
-  "video": {
-    "url": "https://github.com/user-attachments/assets/208d0f39-36b8-4d7f-af4a-c5e6d8247a2b",
-    "releaseSha256": "71bc4cb2d11863a2e9416d31cb7816d729b7657de813422f785afd6c37a07734"
-  }
+  "version": "0.10.16",
+  "previousTag": "nod-v0.10.15",
+  "source": "fe1e05985011779fa87e73124dbfc7d42b2d42cc",
+  "highlights": "## ⚡ Faster replies that use less\n\nIn our tests, Nod used about a third fewer tokens and answered about a third faster. Long chats are trimmed more tightly, and Nod reuses more of each request. You don't need to change anything.\n\n## Fixed in this release\n\n- **Two Nods on one WhatsApp:** Two Nods linked to the same WhatsApp account could answer each other in a loop. Nod now ignores messages another Nod sends. Update both Nods to stop it.\n- **Claude plan memory:** With a Claude plan, saving memories failed and the connection showed **Last request failed**. Memory saves work again.\n- **Bot questions:** When a bot finishes a scheduled task but still needs your answer, the question now stays visible in the sidebar, and the notification shows the new reply.\n- **Computer use on Mac:** Opening apps such as Preview no longer stalls. When Nod is missing Screen Recording or Accessibility permission, it now says so right away.\n- **Scheduled reads:** A schedule that reads a slightly wider date range or folder than you described is no longer held up for it.\n- **Windows startup:** If Windows can't start Nod's database because files are missing, Nod now names them and suggests reinstalling or checking your security software.",
+  "video": null
 }
