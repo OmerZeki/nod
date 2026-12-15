@@ -1024,6 +1024,7 @@ async function runningDesktop(
           setWindowOpenHandler(handler) {
             this.openWindow = handler;
           },
+          isDestroyed: () => this.isDestroyed(),
           isLoadingMainFrame: () => Boolean(this.loading),
           getURL: () => this.webContents.mainFrame.url,
           getZoomFactor: () => this.zoomFactor ?? 1,
