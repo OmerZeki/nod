@@ -1,8 +1,8 @@
 ---
-import owl from '../../../assets/preview/owl-avatar.webp';
-import duck from '../../../assets/preview/duck-avatar.webp';
-import fox from '../../../assets/preview/fox-avatar.webp';
-import cat from '../../../assets/preview/cat-avatar.webp';
+import drop from '../../../assets/preview/drop-avatar.webp';
+import planet from '../../../assets/preview/planet-avatar.webp';
+import pencil from '../../../assets/preview/pencil-avatar.webp';
+import crystal from '../../../assets/preview/crystal-avatar.webp';
 import AppWindow from '../app-window.astro';
 import ChatHeader from '../chat-header.astro';
 import ChatPage from '../chat-page.astro';
@@ -107,8 +107,8 @@ const chats: Record<string, PreviewChat> = {
   nod: { name: 'Nod', paper: 'nod:pink', ...placeholders('Nod'), script: nodScript },
   inbox: {
     name: 'Inbox',
-    tone: 'mint',
-    paper: 'owl:mint',
+    tone: 'sky',
+    paper: 'drop:sky',
     ...placeholders('Inbox'),
     script: chat(
       'inbox',
@@ -121,7 +121,7 @@ const chats: Record<string, PreviewChat> = {
   trips: {
     name: 'Trips',
     tone: 'butter',
-    paper: 'duck:butter',
+    paper: 'planet:butter',
     ...placeholders('Trips'),
     script: chat(
       'trips',
@@ -134,7 +134,7 @@ const chats: Record<string, PreviewChat> = {
   writer: {
     name: 'Writer',
     tone: 'tangerine',
-    paper: 'fox:tangerine',
+    paper: 'pencil:tangerine',
     ...placeholders('Writer'),
     script: chat(
       'writer',
@@ -147,7 +147,7 @@ const chats: Record<string, PreviewChat> = {
   research: {
     name: 'Research',
     tone: 'iris',
-    paper: 'cat:iris',
+    paper: 'crystal:iris',
     ...placeholders('Research'),
     script: chat(
       'research',
@@ -163,8 +163,8 @@ const chats: Record<string, PreviewChat> = {
 <Player script={nodScript} chats={chats}>
   <PreviewStage
     class={Astro.props.class}
-    width={1040}
-    height={680}
+    width={1312}
+    height={720}
     fluid={640}
     interactive
     label="Nod app preview. Pick a Nod in the sidebar to see its chat."
@@ -174,10 +174,10 @@ const chats: Record<string, PreviewChat> = {
         <SidebarChat main current select id="nod" name="Nod" sub="Ask me anything" />
         <hr class="bot-divider" aria-hidden="true" />
         <div class="bot-list">
-          <SidebarChat select id="inbox" name="Inbox" sub="3 emails need a reply" avatar={owl} />
-          <SidebarChat select id="trips" name="Trips" sub="Lisbon flights are cheaper on Friday" avatar={duck} />
-          <SidebarChat select id="writer" name="Writer" sub="Your newsletter draft is ready" avatar={fox} />
-          <SidebarChat select id="research" name="Research" sub="Found 4 reviews of the new e-bike" avatar={cat} />
+          <SidebarChat select id="inbox" name="Inbox" sub="3 emails need a reply" avatar={drop} />
+          <SidebarChat select id="trips" name="Trips" sub="Lisbon flights are cheaper on Friday" avatar={planet} />
+          <SidebarChat select id="writer" name="Writer" sub="Your newsletter draft is ready" avatar={pencil} />
+          <SidebarChat select id="research" name="Research" sub="Found 4 reviews of the new e-bike" avatar={crystal} />
         </div>
       </Sidebar>
       <ChatPage>
