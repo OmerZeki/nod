@@ -266,7 +266,7 @@ type Token = { name: string; declared: string; value: string };
 const semanticGroups = [
   ['Backgrounds', /^--(color-bg-|hover|nav-hover|overlay|image-overlay|selection|dot-grid|glass)/],
   ['Text', /^--(color-text|placeholder|select-chevron|link|on-solid|image-foreground)/],
-  ['Borders and focus', /^--(border|accent-border|chat-card-border|ring|focus-)/],
+  ['Borders and focus', /^--(color-base|color-border|border|accent-border|ring|focus-)/],
   ['Accent and primary', /^--(accent|primary|chat-sent)/],
   ['Controls', /^--(control|input|switch)/],
   ['Status', /^--(destructive|error|success|warning|info)/],

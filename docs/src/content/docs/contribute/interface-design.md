@@ -27,26 +27,33 @@ Use CSS classes for the web interface. Nod imports the Tailwind Preflight reset.
 
 The palette lives in [`src/web/theme.css`](https://github.com/n8n-io/nod/blob/main/src/web/theme.css). Page styles use its variables. Don't add page-specific colors.
 
-| Role                 | Variable                   | Light                    | Dark                  |
-| -------------------- | -------------------------- | ------------------------ | --------------------- |
-| Page                 | `--color-bg-page`          | #fdfdfd                  | `--black` (#191919)   |
-| Sidebar              | `--color-bg-sidebar`       | `--gray-10` (#f8f8f8)    | #1f1f1f               |
-| Cards, panels        | `--color-bg-raised`        | `--gray-0` (#fff)        | `--gray-90` (#242424) |
-| Menus, dialogs       | `--color-bg-overlay`       | `--gray-0` (#fff)        | `--gray-85` (#353535) |
-| Quiet fill           | `--color-bg-subtle`        | `--gray-15` (#f1f1f1)    | `--gray-90` (#242424) |
-| Strong fill, inset   | `--color-bg-strong`        | `--gray-20` (#eaeaea)    | `--gray-85` (#353535) |
-| Inverse fill         | `--color-bg-inverse`       | `--color-text`           | `--color-text`        |
-| Main text            | `--color-text`             | `--black`                | `--white`             |
-| Secondary text       | `--color-text-secondary`   | `--gray-80` (#464646)    | `--gray-30` (#d6d6d6) |
-| Tertiary text        | `--color-text-tertiary`    | `--gray-70` (#676767)    | `--gray-40` (#bfbfbf) |
-| Placeholder text     | `--color-text-placeholder` | `--gray-60` (#868686)    | `--gray-50` (#a4a4a4) |
-| Text on inverse fill | `--color-text-inverse`     | `--color-bg-page`        | `--color-bg-page`     |
-| Primary action       | `--primary`                | `--brand-pink` (#ff91ac) | `--brand-pink`        |
-| Text on primary      | `--primary-foreground`     | `--black`                | `--black`             |
-| Selected surface     | `--accent-soft`            | `--pink-10` (#ffe8ec)    | `--pink-80` (#5a0026) |
-| Link and focus       | `--link`, `--ring`         | `--pink-70` (#87003c)    | `--brand-pink`        |
-| Sent message         | `--chat-sent`              | `--pink-20` (#ffd0d9)    | `--pink-80`           |
-| Text on sent message | `--chat-sent-foreground`   | `--black`                | `--white`             |
+| Role                 | Variable                    | Light                    | Dark                  |
+| -------------------- | --------------------------- | ------------------------ | --------------------- |
+| Page                 | `--color-bg-page`           | #fdfdfd                  | `--black` (#191919)   |
+| Sidebar              | `--color-bg-sidebar`        | `--gray-10` (#f8f8f8)    | #1f1f1f               |
+| Cards, panels        | `--color-bg-raised`         | `--gray-0` (#fff)        | `--gray-90` (#242424) |
+| Menus, dialogs       | `--color-bg-overlay`        | `--gray-0` (#fff)        | `--gray-85` (#353535) |
+| Quiet fill           | `--color-bg-subtle`         | `--gray-15` (#f1f1f1)    | `--gray-90` (#242424) |
+| Strong fill, inset   | `--color-bg-strong`         | `--gray-20` (#eaeaea)    | `--gray-85` (#353535) |
+| Inverse fill         | `--color-bg-inverse`        | `--color-text`           | `--color-text`        |
+| Main text            | `--color-text`              | `--black`                | `--white`             |
+| Secondary text       | `--color-text-secondary`    | `--gray-80` (#464646)    | `--gray-30` (#d6d6d6) |
+| Tertiary text        | `--color-text-tertiary`     | `--gray-70` (#676767)    | `--gray-40` (#bfbfbf) |
+| Placeholder text     | `--color-text-placeholder`  | `--gray-60` (#868686)    | `--gray-50` (#a4a4a4) |
+| Text on inverse fill | `--color-text-inverse`      | `--color-bg-page`        | `--color-bg-page`     |
+| Border base          | `--color-base`              | `--black`                | `--white`             |
+| Control outline      | `--color-border`            | 24% base                 | 24% base              |
+| Divider, card edge   | `--color-border-secondary`  | 12% base                 | 12% base              |
+| Quiet card edge      | `--color-border-tertiary`   | 8% base                  | 8% base               |
+| Faintest line        | `--color-border-quaternary` | 6% base                  | 6% base               |
+| Primary action       | `--primary`                 | `--brand-pink` (#ff91ac) | `--brand-pink`        |
+| Text on primary      | `--primary-foreground`      | `--black`                | `--black`             |
+| Selected surface     | `--accent-soft`             | `--pink-10` (#ffe8ec)    | `--pink-80` (#5a0026) |
+| Link and focus       | `--link`, `--ring`          | `--pink-70` (#87003c)    | `--brand-pink`        |
+| Sent message         | `--chat-sent`               | `--pink-20` (#ffd0d9)    | `--pink-80`           |
+| Text on sent message | `--chat-sent-foreground`    | `--black`                | `--white`             |
+
+Borders mix `--color-base` with transparency, so the same border reads correctly on the page, raised panels and dialogs. Pick a border by strength and don't write a gray step for a line.
 
 In a bot's chat, `.app-shell` carries `data-tone` with its 3D avatar's color, and `src/web/tones.css` derives the accent, link, primary, sent-bubble, selection, focus and pink chart variables from it, while the page and background colors stay neutral. So a chat element follows the bot's color only if it uses these variables: never write `--brand-pink`, a `--pink-*` step or a pink hex in chat UI. Color text and icons with `--accent` or `--link`, not `--primary`, which is a fill and is too light for text in several avatar colors.
 

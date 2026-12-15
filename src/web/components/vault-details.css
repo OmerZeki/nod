@@ -70,7 +70,7 @@
   gap: 16px;
   min-height: 112px;
   padding: 20px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--color-border-secondary);
   border-radius: var(--dialog-radius);
   background: var(--color-bg-raised);
   color: var(--color-text);
@@ -195,7 +195,7 @@
   display: grid;
 }
 .vault-inset:not(.vault-edit-form, .vault-add-form) > * + * {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--color-border-secondary);
 }
 .vault-add-heading .vault-hero-icon {
   grid-row: 1;
@@ -337,7 +337,7 @@
 }
 .vault-page.is-split .vault-detail-column {
   padding: 0 0 32px 32px;
-  border-left: 1px solid var(--border);
+  border-left: 1px solid var(--color-border-secondary);
 }
 .vault-page.is-split .vault-surface {
   max-width: 560px;
