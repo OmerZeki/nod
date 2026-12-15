@@ -139,7 +139,7 @@ const stars = await fetch('https://api.github.com/repos/n8n-io/nod', { signal: A
       <section class="lp-split">
         <div class="lp-split-intro">
           <div class="lp-hard-ones-frame wide with-sub lp-dot-grid-bg lp-stamped">
-            <img class="lp-stamp" src={nodStamp.src} width="88" height="88" alt="" loading="lazy" decoding="async" />
+            <span class="lp-stamp" aria-hidden="true"><img src={nodStamp.src} width="88" height="88" alt="" loading="lazy" decoding="async" /></span>
             <h2>No nod, no action</h2>
             <p class="lp-hard-ones-sub">In 678 test runs, Nod took zero actions without permission.</p>
           </div>
@@ -564,9 +564,11 @@ const stars = await fetch('https://api.github.com/repos/n8n-io/nod', { signal: A
       import { startHeroVideo } from '../scripts/hero-video.js';
       import { startPanelStories } from '../scripts/panel-stories.js';
       import { startRoadmapLine } from '../scripts/roadmap-line.js';
+      import { startStampNod } from '../scripts/stamp-nod.js';
 
       startCarousel();
       startCtaNod();
+      startStampNod();
       startDownload();
       startEqualPanels();
       startFaq();
