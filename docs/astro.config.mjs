@@ -73,6 +73,7 @@ export default defineConfig({
     }),
   },
   vite: {
+    worker: { format: 'es' },
     server: {
       fs: {
         allow: [
