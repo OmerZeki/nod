@@ -113,7 +113,7 @@ The sidebar toggle sits at the middle of its divider. Its rounded panel outline 
 
 ## Tooltips and shortcuts
 
-Use `Button`'s `title` and `shortcut` props for action hints. Wrap other controls in `Tooltip` to share the same surface, spacing, and keyboard hint style. Tooltips appear 100 ms after the pointer rests on a control and disappear as soon as it leaves, with no fade in either direction.
+Use `Button`'s `title` and `shortcut` props for action hints. Wrap other controls in `Tooltip` to share the same surface, spacing, and keyboard hint style. Tooltips appear 500 ms after the pointer rests on a control and disappear as soon as it leaves, with no fade in either direction.
 
 Set the `disabled` prop on `Tooltip` while its menu or panel is open. Check that the microphone hint stays clear of the actions on a small screen.
 
