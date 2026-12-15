@@ -45,7 +45,7 @@
   --nod-pink-80: #5a0026;
   --nod-pink-90: #44001b;
 
-  --sl-font: -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif;
+  --sl-font: -apple-system, BlinkMacSystemFont, 'Inter Variable', system-ui, sans-serif;
   --sl-font-mono: ui-monospace, Menlo, 'Geist Mono', monospace;
   --sl-line-height: 1.7;
   --sl-content-width: 48rem;

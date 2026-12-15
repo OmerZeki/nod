@@ -1,6 +1,6 @@
 @import './components/controls.css';
 :root {
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Inter Variable', system-ui, sans-serif;
   --font-mono: ui-monospace, Menlo, 'Geist Mono', monospace;
   --radius-md: 0.375rem;
   font-family: var(--font-sans);

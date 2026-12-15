@@ -9,7 +9,7 @@
   --desktop-titlebar-height: 48px;
   font-size: 14px;
   line-height: 1.5;
-  font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', system-ui, sans-serif;
   font-synthesis: none;
   font-feature-settings: 'liga' 1;
   color: var(--color-text);
