@@ -69,7 +69,7 @@
 }
 .schedule-editor-status {
   min-height: 42px;
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   font-size: var(--text-control);
   line-height: 1.5;
 }
@@ -156,7 +156,7 @@
 }
 .phone-offer .choice-card-row > svg {
   flex: none;
-  color: var(--text-secondary);
+  color: var(--color-text-secondary);
 }
 @media (max-width: 640px) {
   .schedule-editor-dialog {

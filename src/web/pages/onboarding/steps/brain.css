@@ -16,7 +16,7 @@
   height: 40px;
   border-radius: 50%;
   background: var(--control);
-  color: var(--text-secondary);
+  color: var(--color-text-secondary);
 }
 .ob-brain-done {
   background: var(--success-soft);
@@ -41,11 +41,11 @@
   font-size: var(--text-control);
 }
 .ob-brain-optional {
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   font-weight: 400;
 }
 .ob-brain-note {
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   font-size: var(--text-control);
 }
 .ob-brain-error {
@@ -77,7 +77,7 @@
 }
 .ob-brain-fallback {
   flex-basis: 100%;
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   font-size: var(--text-control);
 }
 .ob-brain-fallback > summary {
@@ -107,7 +107,7 @@
   overflow: clip;
   border: 1px solid var(--border);
   border-radius: var(--card-radius);
-  background: var(--surface);
+  background: var(--color-bg-raised);
   transition: height 220ms var(--ease-enter);
 }
 .ob-brain-page {
@@ -139,7 +139,7 @@
 }
 .ob-brain-empty {
   padding: 16px 12px;
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   font-size: var(--text-control);
 }
 .ob-brain-providers > li {
@@ -167,7 +167,7 @@
   border: 0;
   border-radius: var(--menu-item-radius);
   background: transparent;
-  color: var(--foreground);
+  color: var(--color-text);
   font: inherit;
   font-weight: 500;
   text-align: left;
@@ -189,7 +189,7 @@
   flex: 1;
 }
 .ob-brain-provider-hint {
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   font-size: var(--text-control);
   font-weight: 400;
   line-height: 1.35;
@@ -201,7 +201,7 @@
 }
 .ob-brain-provider:hover:not(:disabled) > svg,
 .ob-brain-provider:hover:not(:disabled) > .ob-brain-lead {
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
 }
 .ob-brain-check {
   display: grid;
@@ -222,7 +222,7 @@
 .ob-brain-more {
   flex-wrap: wrap;
   row-gap: 12px;
-  color: var(--text-secondary);
+  color: var(--color-text-secondary);
   font-weight: 400;
 }
 .ob-brain-more-logos {
@@ -230,7 +230,7 @@
   flex-wrap: wrap;
   gap: 10px;
   min-width: 0;
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
 }
 .ob-brain-header {
   display: flex;
@@ -256,7 +256,7 @@
   border: 0;
   border-radius: var(--control-radius);
   background: transparent;
-  color: var(--foreground);
+  color: var(--color-text);
   cursor: pointer;
 }
 .ob-brain-back:hover:not(:disabled) {
@@ -320,7 +320,7 @@
   gap: 8px 12px;
 }
 .ob-brain-model-label {
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   font-size: var(--text-control);
 }
 .ob-brain-model .model-picker {

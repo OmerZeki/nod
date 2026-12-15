@@ -20,7 +20,7 @@
   height: 20px;
   padding: 0 4px;
   border-radius: var(--radius-full);
-  background: var(--surface-overlay);
+  background: var(--color-bg-overlay);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -91,12 +91,12 @@
 [aria-selected='true'] > .search-picker-checkbox {
   border-color: var(--accent);
   background: var(--accent);
-  color: var(--background);
+  color: var(--color-text-inverse);
 }
 .search-picker-empty {
   margin: 0;
   padding: 28px 16px;
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   font-size: var(--text-control);
   line-height: 1.5;
   text-align: center;

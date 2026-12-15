@@ -44,8 +44,8 @@
   border: 1px solid var(--border);
   border-radius: var(--control-radius);
   padding: 10px 12px;
-  color: var(--foreground);
-  background: var(--surface);
+  color: var(--color-text);
+  background: var(--color-bg-raised);
   font: inherit;
 }
 

@@ -78,7 +78,7 @@ select.input {
 }
 .select-trigger > svg {
   flex: none;
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
 }
 .select-option-label {
   flex: 1;
@@ -98,7 +98,7 @@ select.input {
 .search-field > svg {
   position: absolute;
   left: 16px;
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   pointer-events: none;
 }
 .search-field > .input {
@@ -117,8 +117,8 @@ select.input {
   padding: 4px;
   border: 1px solid var(--border);
   border-radius: var(--menu-radius);
-  background: var(--surface-overlay);
-  color: var(--foreground);
+  background: var(--color-bg-overlay);
+  color: var(--color-text);
   box-shadow: var(--shadow-menu);
 }
 .menu > [role^='menuitem'],
@@ -132,7 +132,7 @@ select.input {
   border: 0;
   border-radius: var(--menu-item-radius);
   background: transparent;
-  color: var(--foreground);
+  color: var(--color-text);
   font-size: var(--text-control);
   line-height: 1.4;
   text-align: left;
@@ -149,7 +149,7 @@ select.input {
 }
 .menu > [role^='menuitem']:focus-visible,
 .menu-item:focus-visible {
-  outline: 1px solid var(--muted-foreground);
+  outline: 1px solid var(--color-text-tertiary);
   outline-offset: -1px;
 }
 .menu-item[aria-selected='true'],
@@ -189,7 +189,7 @@ select.input {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   font-size: var(--text-control);
   padding: 32px;
 }
@@ -218,7 +218,7 @@ select.input {
   left: 10px;
   top: -80px;
   z-index: 99;
-  background: var(--surface);
+  background: var(--color-bg-raised);
   padding: 12px;
 }
 .skip-link:focus {
@@ -330,14 +330,14 @@ select.input {
   border: 1px solid var(--border);
   border-radius: 12px;
   overflow: hidden;
-  background: var(--background);
+  background: var(--color-bg-page);
 }
 .browser-handoff-screen {
   position: relative;
   display: grid;
   place-items: center;
   min-height: 240px;
-  background: var(--background);
+  background: var(--color-bg-page);
   outline: none;
 }
 .browser-handoff-screen:has(img:not([hidden])) {
@@ -373,7 +373,7 @@ select.input {
   align-items: center;
   gap: 12px;
   padding: 6px 8px;
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   font-size: var(--text-control);
 }
 .browser-handoff-bar > span {
@@ -382,7 +382,7 @@ select.input {
 }
 .browser-handoff-state {
   margin-left: auto;
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   font-size: var(--text-control);
   font-weight: 400;
 }
@@ -393,7 +393,7 @@ select.input {
   gap: 4px 8px;
   margin: 0;
   padding: 10px 14px;
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   font-size: var(--text-control);
 }
 .browser-handoff-feedback p {
@@ -406,14 +406,14 @@ select.input {
 .browser-handoff-recovery {
   width: 100%;
   padding: 32px 20px;
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--color-bg-page);
+  color: var(--color-text);
   text-align: center;
 }
 .browser-handoff-recovery p {
   max-width: 42ch;
   margin: 8px auto 16px;
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   font-size: var(--text-control);
 }
 .browser-handoff-actions {
@@ -428,7 +428,7 @@ select.input {
   justify-content: space-between;
   gap: 12px;
   padding: 8px 10px 8px 14px;
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   font-size: 13px;
 }
 .browser-handoff-overlay {
@@ -515,7 +515,7 @@ select.input {
   max-width: min(82%, 80ch);
   border-radius: 16px 16px 4px 16px;
   padding: 12px 16px 4px;
-  background: var(--muted);
+  background: var(--color-bg-subtle);
 }
 .assistant-mark {
   flex: none;
@@ -610,7 +610,7 @@ select.input {
   border: 1px solid var(--border);
   border-radius: var(--control-radius);
   color: var(--accent);
-  background: var(--surface);
+  background: var(--color-bg-raised);
   font-family: inherit;
   font-size: var(--text-control);
   font-weight: 500;
@@ -639,8 +639,8 @@ select.input {
   gap: 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--foreground);
+  background: var(--color-bg-raised);
+  color: var(--color-text);
   font-size: var(--text-control);
 }
 .setup-app-name {
@@ -659,10 +659,10 @@ select.input {
   border-inline-start: 3px solid var(--border);
   padding-inline-start: 12px;
   margin: 12px 0;
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
 }
 .message-text pre {
-  background: var(--surface-subtle);
+  background: var(--color-bg-subtle);
   border: 1px solid var(--border);
   padding: 12px 16px;
   border-radius: var(--control-radius);
@@ -675,7 +675,7 @@ select.input {
 .message-text code {
   font-family: var(--font-mono);
   font-size: 0.86em;
-  background: var(--surface-subtle);
+  background: var(--color-bg-subtle);
   padding: 0 4px;
   border-radius: 4px;
 }
@@ -698,7 +698,7 @@ select.input {
   text-align: left;
 }
 .message-text th {
-  background: var(--surface-subtle);
+  background: var(--color-bg-subtle);
 }
 .message-text img {
   display: block;
@@ -750,7 +750,7 @@ select.input {
 }
 .day-divider span {
   flex: none;
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   font-size: var(--text-control);
   font-weight: 500;
   line-height: 1.5;
@@ -761,7 +761,7 @@ select.input {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   font-size: var(--text-control);
   padding: 8px 0;
 }
@@ -784,7 +784,7 @@ select.input {
 }
 .live-line > summary > svg {
   flex: none;
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
 }
 .live-line[open] > summary > svg {
   transform: rotate(180deg);
@@ -796,7 +796,7 @@ select.input {
   padding: 0 0 0 12px;
   border-left: 1px solid var(--border);
   list-style: none;
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   font-size: var(--text-control);
   line-height: 1.5;
 }
@@ -811,7 +811,7 @@ select.input {
   flex: none;
 }
 .live-line-site {
-  color: var(--text-secondary);
+  color: var(--color-text-secondary);
 }
 .thinking-dots {
   display: flex;
@@ -851,16 +851,16 @@ select.input {
   z-index: 3;
   border: 1px solid var(--border);
   border-radius: 24px;
-  background: var(--surface);
+  background: var(--color-bg-raised);
   box-shadow: var(--shadow-composer);
   padding: 12px;
   transition:
-    border-color 180ms ease,
-    box-shadow 180ms ease;
+    border-color 200ms ease,
+    box-shadow 200ms ease;
 }
 .composer:focus-within {
-  border-color: var(--focus-border);
-  box-shadow: var(--shadow-composer), var(--focus-halo);
+  border-color: var(--border-composer-focus);
+  box-shadow: var(--shadow-composer-focus);
 }
 .composer-tools {
   display: flex;
@@ -874,7 +874,7 @@ select.input {
   align-items: center;
 }
 .composer-left .button {
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
 }
 .composer-right {
   display: flex;
@@ -882,7 +882,7 @@ select.input {
   align-items: center;
 }
 .stop-button {
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
 }
 .send-button {
   width: 34px;
@@ -901,7 +901,7 @@ select.input {
 }
 .send-button:disabled {
   background: var(--hover);
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   box-shadow: none;
   opacity: 1;
 }
@@ -923,7 +923,7 @@ select.input {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   font-size: var(--text-control);
   padding: 8px 4px;
   gap: 12px;
@@ -948,15 +948,15 @@ select.input {
   animation: jump-latest-in 160ms ease-out;
 }
 .button.jump-latest:not(.has-unseen) {
-  background: var(--surface);
+  background: var(--color-bg-raised);
 }
 .button.jump-latest:not(.has-unseen):hover:not(:disabled) {
-  background: color-mix(in srgb, var(--foreground) 6%, var(--surface));
+  background: color-mix(in srgb, var(--color-text) 6%, var(--color-bg-raised));
 }
 .jump-latest.has-unseen {
   border-color: transparent;
   background: var(--accent);
-  color: var(--background);
+  color: var(--color-text-inverse);
 }
 .jump-latest.has-unseen:hover:not(:disabled) {
   background: var(--accent);
@@ -970,18 +970,18 @@ select.input {
   background: linear-gradient(
     to bottom,
     transparent 0%,
-    color-mix(in srgb, var(--canvas) 2%, transparent) 10%,
-    color-mix(in srgb, var(--canvas) 7.4%, transparent) 19.1%,
-    color-mix(in srgb, var(--canvas) 15.6%, transparent) 27.4%,
-    color-mix(in srgb, var(--canvas) 25.9%, transparent) 35.3%,
-    color-mix(in srgb, var(--canvas) 37.6%, transparent) 42.7%,
-    color-mix(in srgb, var(--canvas) 50%, transparent) 50%,
-    color-mix(in srgb, var(--canvas) 62.4%, transparent) 57.3%,
-    color-mix(in srgb, var(--canvas) 74.1%, transparent) 64.7%,
-    color-mix(in srgb, var(--canvas) 84.4%, transparent) 72.6%,
-    color-mix(in srgb, var(--canvas) 92.6%, transparent) 80.9%,
-    color-mix(in srgb, var(--canvas) 98%, transparent) 90%,
-    var(--canvas) 100%
+    color-mix(in srgb, var(--color-bg-page) 2%, transparent) 10%,
+    color-mix(in srgb, var(--color-bg-page) 7.4%, transparent) 19.1%,
+    color-mix(in srgb, var(--color-bg-page) 15.6%, transparent) 27.4%,
+    color-mix(in srgb, var(--color-bg-page) 25.9%, transparent) 35.3%,
+    color-mix(in srgb, var(--color-bg-page) 37.6%, transparent) 42.7%,
+    color-mix(in srgb, var(--color-bg-page) 50%, transparent) 50%,
+    color-mix(in srgb, var(--color-bg-page) 62.4%, transparent) 57.3%,
+    color-mix(in srgb, var(--color-bg-page) 74.1%, transparent) 64.7%,
+    color-mix(in srgb, var(--color-bg-page) 84.4%, transparent) 72.6%,
+    color-mix(in srgb, var(--color-bg-page) 92.6%, transparent) 80.9%,
+    color-mix(in srgb, var(--color-bg-page) 98%, transparent) 90%,
+    var(--color-bg-page) 100%
   );
   pointer-events: none;
   z-index: 2;
@@ -1020,7 +1020,7 @@ select.input {
   width: 32px;
   height: 32px;
   flex: none;
-  color: var(--foreground);
+  color: var(--color-text);
 }
 .brand-glyph-small {
   width: 24px;
@@ -1039,7 +1039,7 @@ select.input {
   height: 48px;
 }
 .welcome h2 {
-  background: var(--canvas);
+  background: var(--color-bg-page);
   padding: 8px 16px;
   border-radius: var(--control-radius);
   font-size: var(--text-title);
@@ -1073,12 +1073,12 @@ select.input {
   text-align: center;
   gap: 12px;
   padding: 64px 16px;
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
 }
 .empty-state h2 {
   font-size: 18px;
   font-weight: 500;
-  color: var(--text-secondary);
+  color: var(--color-text-secondary);
 }
 .empty-state p {
   font-size: var(--text-control);
@@ -1111,7 +1111,7 @@ select.input {
 .dialog-heading p {
   font-size: var(--text-control);
   line-height: 1.7;
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   margin-top: 8px;
 }
 .dialog-actions {
@@ -1122,7 +1122,7 @@ select.input {
 }
 .credential-page {
   min-height: 100dvh;
-  background: var(--surface-subtle);
+  background: var(--color-bg-subtle);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1141,7 +1141,7 @@ select.input {
 .credential-card {
   width: min(440px, 100%);
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--color-bg-raised);
   border-radius: 16px;
   padding: 24px;
   box-shadow: var(--shadow-composer);
@@ -1190,7 +1190,7 @@ select.input {
   max-width: 32ch;
   font-size: var(--text-control);
   line-height: 1.75;
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
 }
 .credential-complete .success-mark {
   width: 48px;
@@ -1279,7 +1279,7 @@ select.input {
     padding: 24px;
   }
   .welcome h2 {
-    background: var(--canvas);
+    background: var(--color-bg-page);
     padding: 8px 16px;
     border-radius: var(--control-radius);
     font-size: 24px;
@@ -1330,7 +1330,7 @@ select.input {
   height: 12px;
   overflow: hidden;
   border-radius: 4px;
-  background: var(--muted);
+  background: var(--color-bg-subtle);
 }
 .skeleton::after {
   content: '';
@@ -1339,7 +1339,7 @@ select.input {
   background: linear-gradient(
     100deg,
     transparent 20%,
-    color-mix(in srgb, var(--muted), var(--foreground) 7%) 50%,
+    color-mix(in srgb, var(--color-bg-subtle), var(--color-text) 7%) 50%,
     transparent 80%
   );
   transform: translateX(-100%);
@@ -1439,7 +1439,7 @@ select.input {
   padding-bottom: 4px;
   text-align: center;
   font-size: var(--text-control);
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
 }
 .skeleton-note > span {
   display: inline-block;
@@ -1451,7 +1451,7 @@ select.input {
   min-height: 40px;
   font-size: var(--text-body);
   line-height: 1.6;
-  color: var(--placeholder);
+  color: var(--color-text-placeholder);
   opacity: 0.6;
 }
 .ghost-composer .button {
@@ -1460,7 +1460,7 @@ select.input {
 }
 .ghost-send {
   background: var(--hover);
-  color: var(--muted-foreground);
+  color: var(--color-text-tertiary);
   box-shadow: none;
 }
 @media (prefers-reduced-motion: reduce) {
