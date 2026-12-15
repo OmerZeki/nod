@@ -488,7 +488,7 @@
 
 .slide-table td {
   padding: 0;
-  border: 1px solid var(--color-border-secondary);
+  border: 1px solid color-mix(in srgb, var(--black) 15%, transparent);
   vertical-align: top;
 }
 
