@@ -23,11 +23,7 @@ const nodScript: PreviewScript = {
   loop: true,
   restartAfter: 6000,
   steps: [
-    {
-      type: 'compose',
-      text: 'Set up a kickoff with the Brightside team next week and prepare an agenda.',
-    },
-    { type: 'send' },
+    { type: 'send', text: 'Set up a kickoff with the Brightside team next week and prepare an agenda.' },
     { type: 'work', step: 'Reading your calendar', chat: 'nod', sub: 'Reading your calendar…' },
     { type: 'pause', ms: 1800 },
     { type: 'work', step: 'Checking the team’s availability', chat: 'nod', sub: 'Checking availability…' },
@@ -90,8 +86,7 @@ const chat = (
   loop: true,
   restartAfter: 5000,
   steps: [
-    { type: 'compose', text: ask },
-    { type: 'send' },
+    { type: 'send', text: ask },
     { type: 'work', step: work, chat: id, sub: `${work}…` },
     { type: 'pause', ms: 2600 },
     { type: 'reply', text: reply, chat: id, sub },
