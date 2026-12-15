@@ -86,7 +86,8 @@ const chat = (
   loop: true,
   restartAfter: 5000,
   steps: [
-    { type: 'send', text: ask },
+    { type: 'compose', text: ask },
+    { type: 'send' },
     { type: 'work', step: work, chat: id, sub: `${work}…` },
     { type: 'pause', ms: 2600 },
     { type: 'reply', text: reply, chat: id, sub },
