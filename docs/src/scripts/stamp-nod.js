@@ -7,14 +7,8 @@ export function startStampNod() {
 
   let avatar = null;
   let hovering = false;
-  let cheerTimer = 0;
 
-  const cheer = (ms) => {
-    if (!avatar) return;
-    window.clearTimeout(cheerTimer);
-    avatar.set({ state: 'done' });
-    if (ms) cheerTimer = window.setTimeout(() => !hovering && avatar?.set({ state: 'idle' }), ms);
-  };
+  const cheer = () => avatar?.set({ state: 'done' });
 
   frame.addEventListener('pointerenter', () => {
     hovering = true;
@@ -36,14 +30,9 @@ export function startStampNod() {
   import('../../../src/web/lib/clay/avatar.js').then((module) => {
     const mount = () => {
       if (avatar || !module.clayAvailable()) return;
-      avatar = module.createAvatar(host, { character: 'nod', color: 'pink', state: 'idle' }, { arrive: true });
+      avatar = module.createAvatar(host, { character: 'nod', color: 'pink', state: 'idle' });
       host.classList.add('is-live');
       if (hovering) cheer();
-      new IntersectionObserver((entries, observer) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        observer.disconnect();
-        window.setTimeout(() => cheer(2600), 600);
-      }, { threshold: 0.8 }).observe(frame);
     };
     mount();
     module.subscribeClayAvailability(mount);
