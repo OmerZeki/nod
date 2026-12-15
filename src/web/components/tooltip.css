@@ -23,7 +23,6 @@
 .tooltip {
   max-height: calc(100dvh - 16px);
   overflow-y: auto;
-  animation: tooltip-reveal 100ms ease;
 }
 .tooltip-card {
   display: flex;
@@ -62,19 +61,6 @@
   font: inherit;
   white-space: nowrap;
   opacity: 0.65;
-}
-@keyframes tooltip-reveal {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tooltip {
-    animation: none;
-  }
 }
 
 :root[data-theme='dark'] .tooltip-surface {
