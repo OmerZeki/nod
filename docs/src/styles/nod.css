@@ -2055,3 +2055,8 @@ body.lp {
     --np-fh: 600 !important;
   }
 }
+
+.lp-demo-photo,
+.lp-panel-photo {
+  background: var(--gray-15);
+}

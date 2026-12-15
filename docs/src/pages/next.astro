@@ -1,5 +1,5 @@
 ---
-import { Image, Picture } from 'astro:assets';
+import { Image } from 'astro:assets';
 import '../styles/nod.css';
 import n8nLogo from '../assets/landing/n8n-logo.svg?url';
 import githubIcon from '../assets/landing/github.svg?url';
@@ -10,7 +10,6 @@ import eyesIcon from '../assets/landing/eyes.svg?url';
 import pencilComposeIcon from '../assets/landing/pencil-compose.svg?url';
 import graduationCapIcon from '../assets/landing/graduation-cap.svg?url';
 import downloadIcon from '../assets/landing/download.svg?url';
-import heroCollage from '../assets/landing/hero-collage.webp';
 import heroVideoPoster from '../assets/landing/hero-video-poster.png';
 import demoAv1 from '../assets/video/nod-demo-1080.av1.mp4?url';
 import demoAv1Small from '../assets/video/nod-demo-720.av1.mp4?url';
@@ -18,9 +17,6 @@ import demoHevc from '../assets/video/nod-demo-1080.hevc.mp4?url';
 import demoHevcSmall from '../assets/video/nod-demo-720.hevc.mp4?url';
 import demoH264 from '../assets/video/nod-demo-1080.h264.mp4?url';
 import demoH264Small from '../assets/video/nod-demo-720.h264.mp4?url';
-import briefCollage from '../assets/landing/brief-collage.png';
-import replyCollage from '../assets/landing/reply-collage.png';
-import watchCollage from '../assets/landing/watch-collage.png';
 import socialImage from '../assets/landing/og.png';
 import ApproveEachDemo from '../components/preview/demos/approve-each-demo.astro';
 import SharedMemoryDemo from '../components/preview/demos/shared-memory-demo.astro';
@@ -40,12 +36,10 @@ const description =
   'Nod is a personal agent that gets real-world jobs done. Open source, runs on Mac, Windows, Linux or your own server, with the model provider you choose.';
 const url = 'https://nod.n8n.io/';
 const image = new URL(socialImage.src, Astro.site);
-const photo = { formats: ['webp'], fallbackFormat: 'jpg', quality: 80, alt: '', class: 'bg' } as const;
 const stars = await fetch('https://api.github.com/repos/n8n-io/nod', { signal: AbortSignal.timeout(10_000) })
   .then((response) => (response.ok ? response.json() : null))
   .then((repo) => (Number.isInteger(repo?.stargazers_count) ? formatStars(repo.stargazers_count) : null))
   .catch(() => null);
-const panelSizes = '(min-width: 1440px) 808px, (min-width: 1100px) 56vw, 92vw';
 ---
 
 <!doctype html>
@@ -141,14 +135,6 @@ const panelSizes = '(min-width: 1440px) 808px, (min-width: 1100px) 56vw, 92vw';
         </div>
 
         <div class="lp-demo-photo">
-          <Picture
-            src={heroCollage}
-            {...photo}
-            widths={[640, 960, 1312, 2000]}
-            sizes="(min-width: 1440px) 1312px, 92vw"
-            loading="eager"
-            fetchpriority="high"
-          />
           <div class="lp-preview"><ConversationDemo /></div>
         </div>
       </section>
@@ -214,8 +200,6 @@ const panelSizes = '(min-width: 1440px) 808px, (min-width: 1100px) 56vw, 92vw';
             </div>
           </div>
           <div class="lp-panel-photo lp-panel-photo-corner lp-panel-photo-snug">
-            <Picture src={briefCollage} {...photo} widths={[640, 960, 1280, 1616]} sizes={panelSizes} loading="lazy" />
-            <div class="overlay"></div>
             <div class="lp-preview"><SplitWorkDemo /></div>
           </div>
         </div>
@@ -233,8 +217,6 @@ const panelSizes = '(min-width: 1440px) 808px, (min-width: 1100px) 56vw, 92vw';
             </div>
           </div>
           <div class="lp-panel-photo lp-panel-photo-fit lp-panel-photo-snug">
-            <Picture src={replyCollage} {...photo} widths={[640, 1024]} sizes={panelSizes} loading="lazy" />
-            <div class="overlay"></div>
             <div class="lp-preview"><SharedMemoryDemo /></div>
           </div>
         </div>
@@ -252,8 +234,6 @@ const panelSizes = '(min-width: 1440px) 808px, (min-width: 1100px) 56vw, 92vw';
             </div>
           </div>
           <div class="lp-panel-photo lp-panel-photo-fit lp-panel-photo-snug">
-            <Picture src={watchCollage} {...photo} widths={[640, 960, 1280, 1616]} sizes={panelSizes} loading="lazy" />
-            <div class="overlay"></div>
             <div class="lp-preview"><ApproveEachDemo /></div>
           </div>
         </div>
@@ -347,7 +327,6 @@ const panelSizes = '(min-width: 1440px) 808px, (min-width: 1100px) 56vw, 92vw';
       </section>
 
       <div class="lp-demo-photo lp-demo-video">
-        <Picture src={watchCollage} {...photo} widths={[640, 960, 1280, 1616]} sizes="(min-width: 1440px) 1312px, 92vw" loading="lazy" />
         <div class="lp-hero-video">
           <button type="button" class="lp-video-play" id="heroPlayBtn" aria-label="Play video">
             <Image
