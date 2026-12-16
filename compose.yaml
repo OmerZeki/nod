@@ -91,11 +91,6 @@ services:
       - /tmp:size=1m
     pids_limit: 32
     mem_limit: 64m
-      test: ['CMD', 'test', '-f', '/tmp/network-ready']
-      interval: 2s
-      timeout: 3s
-      retries: 10
-volumes:
   postgres-data:
   workspace-tools:
   browser-data:
