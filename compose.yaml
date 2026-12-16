@@ -29,7 +29,7 @@ services:
     read_only: true
     pids_limit: 4096
     mem_limit: 8g
-    cpus: ${NOD_BROWSER_CPUS:-6}
+    cpus: ${NOD_BROWSER_CPUS:-4}
     shm_size: 1g
     volumes:
       - browser-data:/data
