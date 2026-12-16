@@ -74,7 +74,7 @@ services:
     restart: unless-stopped
     pull_policy: never
     dns: [1.1.1.1, 8.8.8.8]
-    healthcheck
+    healthcheck:
     test:
     ['CMD', 'echo', 'ok']
     interval:2s
