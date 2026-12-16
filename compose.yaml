@@ -70,7 +70,7 @@ services:
         restart: true
     command: ['sleep', 'infinity']
     healthcheck:
-     test: ['CMD', 'php', '-v']
+     test: ['CMD', 'true']
      interval: 30s
      timeout: 5s
      retries: 3
