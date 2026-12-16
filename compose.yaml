@@ -76,7 +76,9 @@ services:
     dns: [1.1.1.1, 8.8.8.8]
     healthcheck:
     test:
-    ['CMD', 'echo', 'ok']
+    - CMD
+    - echo
+    - ok
     interval:2s
     user: root
     init: true
