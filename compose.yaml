@@ -74,8 +74,8 @@ services:
     restart: unless-stopped
     pull_policy: never
     dns: [1.1.1.1, 8.8.8.8]
-    healthcheck:
-    test:
+    :healthcheck
+    :test
     - CMD
     - echo
     - ok
